@@ -268,7 +268,7 @@ addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) { held.clear(); return; } // the browser's own shortcuts
   if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'BUTTON') { e.preventDefault(); return; } // a held key presses once
   if (!S.playing || !sheet.hidden) return; const k = pressed(e);
-  if (busyNow) { const n = Number(e.key), b = n && panel.querySelectorAll('.choices [data-pick]')[n - 1]; if (b && !e.repeat) b.click(); return; }
+  if (busyNow) { const n = Number(e.key), b = n && panel.querySelectorAll('[data-pick]')[n - 1]; if (b && !e.repeat) b.click(); return; }
   if (k in STEPS) { e.preventDefault(); held.add(k); if (hero.then) halt(); if (document.activeElement !== world) world.focus({ preventScroll: true }); }
   else if (['Enter', 'Space', 'KeyE'].includes(k) && e.target.tagName !== 'BUTTON' && !e.repeat) { const [a, b] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[hero.face]; const near = [[a, b], [0, -1], [0, 1], [-1, 0], [1, 0]].map(([p, q]) => [hero.x + p, hero.y + q]).find(([p, q]) => personAt(p, q) || chestAt(p, q)); if (near) { e.preventDefault(); meet(...near); } }
 });

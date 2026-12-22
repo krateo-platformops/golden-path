@@ -119,8 +119,9 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; ver
 /* Low windows: a phone on its side, a small laptop, or a page at 200 %. The words matter more than the picture. */
 @media (min-width: 34.01rem) { .part.safe span { grid-column: 2 / 4; } }
 @media (max-height: 52rem) and (min-width: 34.01rem) { #console:has(.parts) #arena { display: none; } }
+@media (max-height: 58rem) { .card > .choices { position: sticky; bottom: -1.5rem; z-index: 1; margin: 0 -.5rem; padding: .7rem .5rem; background: var(--panel); } }
 @media (max-height: 40rem) { #arena { max-height: 22vh; } #console { max-height: calc(100% - 3.6rem); } }
 @media (max-height: 30rem) {
   #arena, .choices .hint { display: none; } .choices button br { display: none; } .text { margin: .2rem 0 .5rem; max-width: none; } #console { padding-top: .6rem; }
-  .card { gap: .7rem; } .card img { height: 1.5rem; } .card h1 { font-size: 1.8rem; } .card > .choices { position: sticky; bottom: -.6rem; padding: .5rem 0; background: var(--panel); }
+  .card { gap: .7rem; } .card img { height: 1.5rem; } .card h1 { font-size: 1.8rem; } .card > .choices { bottom: -.6rem; padding: .5rem; }
  #hud { padding-block: .2rem; } #language, #sound { min-height: 2.2rem; } #console { bottom: .3rem; max-height: calc(100% - 3rem); } }
