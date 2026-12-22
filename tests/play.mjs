@@ -49,7 +49,7 @@ async function game(name, { role, how, clumsy, want, resumeAt, ...options }) {
       if (s.idle && !tried.has(`quest${s.done}`)) { tried.add(`quest${s.done}`); note(await page.evaluate(inspect), `quest ${s.done}`); }
       if (s.idle) { await wait(270); if (how === 'keyboard') await page.keyboard.press('Enter'); else await press('#walk'); } await wait(200); continue;
     }
-    const kind = s.forge ? 'forge' : s.vault ? 'vault' : s.ok ? 'tower' : s.next ? 'fight' : s.picks.includes('look') || s.picks.includes('auto') ? 'dragon' : s.good ? 'question' : s.picks.length > 1 ? 'harbor' : 'talk', tag = `${s.done}-${kind}-${s.picks.length}`, wrong = clumsy && !tried.has(tag); tried.add(tag);
+    const kind = s.forge ? 'forge' : s.vault ? 'vault' : s.ok ? 'tower' : s.next ? 'fight' : s.picks.includes('look') || s.picks.includes('auto') ? 'dragon' : s.good ? 'question' : s.picks.length > 1 ? 'harbor' : 'talk', tag = `${s.done}-${kind}-${s.picks.length}`, wrong = clumsy && s.picks.length > 1 - (kind === 'forge' || kind === 'vault') && !tried.has(tag); tried.add(tag);
     if (!seen.has(tag)) { seen.add(tag); await shot(`2${String(seen.size).padStart(2, '0')}-${tag}`); note(await page.evaluate(inspect), tag); }
     const f = await page.evaluate(foreign, want); if (f) errors.push(`${tag}: wrong language: ${f.slice(0, 60)}`);
     if (kind === 'forge') { for (let i = 0; i < 6; i++) if (await page.isChecked(`#field-${i}`) !== (wrong ? i > 1 : i < 3)) { if (how === 'keyboard') { await page.focus(`#field-${i}`); await page.keyboard.press('Space'); } else await page.locator(`label[for=field-${i}]`)[how === 'touch' ? 'tap' : 'click'](); } await answer(0); }
