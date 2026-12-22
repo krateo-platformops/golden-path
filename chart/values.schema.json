@@ -6,6 +6,7 @@
   "properties": {
     "global": {
       "type": "object",
+      "title": "Global (should be hidden)",
       "description": "Set by Krateo when it installs the chart. Leave it empty."
     },
     "language": {
@@ -32,25 +33,6 @@
       "description": "Color of the finished path, as #rrggbb.",
       "pattern": "^#[0-9a-fA-F]{6}$",
       "default": "#ffb52e"
-    },
-    "image": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "The web server that serves the game, pinned by digest.",
-      "properties": {
-        "repository": {
-          "type": "string",
-          "description": "Image repository, without a tag or digest.",
-          "minLength": 1,
-          "default": "public.ecr.aws/nginx/nginx-unprivileged"
-        },
-        "digest": {
-          "type": "string",
-          "description": "Image digest.",
-          "pattern": "^sha256:[a-f0-9]{64}$",
-          "default": "sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607"
-        }
-      }
     }
   }
 }

@@ -12,8 +12,3 @@ pathColor: "#ffb52e"
 
 # Set by Krateo when it installs the chart. Leave it empty.
 global: {}
-
-# The web server that serves the game, pinned by digest (nginx-unprivileged 1.30.9, for amd64 and arm64).
-image:
-  repository: public.ecr.aws/nginx/nginx-unprivileged
-  digest: sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607

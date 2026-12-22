@@ -1,43 +1,89 @@
-// A robot plays the whole game from a rendered chart: node tests/play.mjs <folder with the site> <folder for pictures>
-// It plays every class, difficulty and language, on desktop and phone, with wrong answers too. It reloads the page
-// halfway, switches the language, and looks for sentences in the wrong language.
+// A robot plays the served game: node tests/play.mjs <url> <folder for pictures>
+// Four full games: keyboard only, touch on a phone, a small laptop with a black path, and a phone on its side.
+// Then single attacks: double presses, held keys, damaged saves, a changed order, browser shortcuts.
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
-const [site, out] = process.argv.slice(2).map((d) => path.resolve(d)); const order = { name: 'my-game-x1y2z3', namespace: 'demo-system', composition: 'my-game', language: 'auto', team: 'Team <b>Robot</b>', difficulty: 'normal', pathColor: '#3ec6ff' };
-const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); let bad = 0;
-const RUNS = [['engineer', 'normal', 1440, 900, false, 'it-IT', 'it'], ['developer', 'easy', 390, 844, true, 'it-IT', 'it'], ['operator', 'hard', 1024, 700, true, 'en-US', 'en'], ['engineer', 'hard', 390, 700, false, 'de-DE', 'en']];
-for (const [n, [role, diff, w, h, clumsy, locale, want]] of RUNS.entries()) {
-  const name = `${want}-${role}-${diff}-${w}`; const c = await b.newContext({ viewport: { width: w, height: h }, locale, reducedMotion: n === 1 ? 'reduce' : 'no-preference' }); const p = await c.newPage(); const errs = [];
-  p.on('pageerror', (e) => errs.push(String(e).slice(0, 200))); p.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 200)));
-  const shot = (k) => p.screenshot({ path: `${out}/${name}-${k}.png` }); const t0 = Date.now(), url = pathToFileURL(path.join(site, 'index.html')).href;
-  await p.route('**/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: n === 3 ? '' : `window.GOLDEN_PATH = ${JSON.stringify({ ...order, difficulty: diff })};` })); // the last run plays without an order
-  const outside = []; p.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) outside.push(r.url()); });
-  await p.goto(url); await p.waitForTimeout(1300); const lang = await p.evaluate(() => document.documentElement.lang); if (lang !== want) errs.push(`language ${lang}`); await shot('0title');
-  await p.click(`[data-role=${role}]`); if (n === 3) await p.selectOption('#difficulty', diff); else { const r = await p.evaluate(() => [document.querySelector('.order').innerText, S.order.difficulty, S.order.color, document.querySelectorAll('.order b').length]); if (!r[0].includes('my-game') || !r[0].includes('Team <b>Robot</b>') || r[1] !== diff || r[2] !== '#3ec6ff' || r[3]) errs.push('order not shown: ' + JSON.stringify(r)); } await p.click('#start'); await p.waitForTimeout(500); if (n === 0) { await p.click('#sound'); } await shot('1village'); { const hh = await p.evaluate(() => document.getElementById('hud').offsetHeight); if (hh > 90) errs.push('top bar ' + hh + ' px'); }
-  // The other language's sentences must never appear.
-  const foreign = () => p.evaluate((o) => { const all = []; const walk = (v) => { if (typeof v === 'string') { if (v.length > 14) all.push(v.replace(/<[^>]+>/g, '')); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; walk(TEXT[o]); const mine = JSON.stringify(TEXT[o === 'en' ? 'it' : 'en']); const text = document.getElementById('game').innerText; return all.filter((s) => text.includes(s) && !mine.includes(s)).slice(0, 2); }, want === 'en' ? 'it' : 'en');
-  const seen = {}, tried = {}; let turns = 0, last = '', same = 0, low = 99, reloaded = false, switched = false;
-  for (; turns < 500; turns++) {
-    const s = await p.evaluate(() => { const q = document.getElementById('console'); return { done: S.done, stop: !document.getElementById('sheet').hidden || (S.done > 5 && q.hidden), quest: q.className === 'quest', idle: !hero.walk.length && !hero.then, who: q.querySelector('.who')?.textContent ?? '', text: q.innerText, picks: [...q.querySelectorAll('[data-pick]')].map((x) => x.dataset.pick), kind: q.querySelector('#field-0') ? 'forge' : q.querySelector('[data-row]') ? 'vault' : q.querySelector('.parcel') ? 'tower' : q.querySelector('[data-pick=fix]') ? 'fight' : q.querySelector('[data-pick=look]') ? 'dragon' : 'talk', ok: q.querySelector('.parcel') ? L.tower.orders.find((o) => o[0] === q.querySelector('.parcel dd').textContent)[4] === '' : null, trust: S.trust, foe: q.querySelector('[data-pick=access]') ? 'access' : 'blueprint' }; });
-    if (s.stop) break; low = Math.min(low, s.trust); same = s.text === last ? same + 1 : 0; last = s.text; if (same > 80) { errs.push('stuck: ' + s.text.slice(0, 160)); break; }
-    if (s.quest) {
-      if (s.done === 3 && !reloaded) { reloaded = true; await p.reload(); await p.waitForTimeout(900); if (!await p.locator('#resume').count()) { errs.push('no resume'); break; } await shot('5resume'); await p.click('#resume'); await p.waitForTimeout(500); const d = await p.evaluate(() => S.done); if (d !== 3) errs.push('resumed at ' + d); continue; }
-      if (s.done === 4 && !switched) { switched = true; await p.click('#language'); const l = await p.evaluate(() => document.documentElement.lang + '|' + document.querySelector('#console p').textContent); if (l.startsWith(want)) errs.push('no switch ' + l); await p.click('#language'); continue; }
-      if (s.done === 1 && !tried.chest) { tried.chest = 1; await p.evaluate(() => goTo(31, 14)); await p.waitForFunction(() => S.found.length, null, { timeout: 15000 }).catch(() => errs.push('chest')); continue; }
-      if (s.idle) await p.click('#walk'); await p.waitForTimeout(220); continue;
-    }
-    const tag = `${s.done}${s.kind}${s.picks.length}`, err1 = clumsy && !tried[tag]; tried[tag] = 1; const pick = (i) => p.click(`#console [data-pick="${i}"]`);
-    if (!seen[tag]) { seen[tag] = 1; await p.waitForTimeout(120); await shot(`2-${String(Object.keys(seen).length).padStart(2, '0')}-${tag}`); const o = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.getElementById('console').scrollWidth - document.getElementById('console').clientWidth]); if (o[0] > 0 || o[1] > 1) errs.push(`overflow ${o} at ${tag}`); }
-    const f = await foreign(); if (f.length) errs.push(`foreign at ${tag}: ${f[0].slice(0, 60)}`);
-    if (s.kind === 'forge') { for (let i = 0; i < 6; i++) { const on = err1 ? i > 1 : i < 3; if (await p.isChecked(`#field-${i}`) !== on) await p.click(`#field-${i}`); } await pick(0); }
-    else if (s.kind === 'vault') { const at = err1 ? [2, 2, 0] : [1, 1, 1]; for (let i = 0; i < 3; i++) await p.click(`[data-row="${i}"][data-col="${at[i]}"]`); await pick(0); }
-    else if (s.kind === 'tower') await pick(s.ok === !err1 ? 0 : 1); else if (s.kind === 'fight') { await pick(err1 ? 'fix' : s.foe); if (!seen['hit' + tag]) { seen['hit' + tag] = 1; await p.waitForTimeout(260); await shot('3-hit-' + tag); } }
-    else if (s.kind === 'dragon') await pick(s.picks[0]); else if (s.picks.length === 3) await pick(s.done === 0 ? (err1 ? 0 : 2) : s.done === 2 ? (err1 ? 0 : 1) : n % 3); else await pick(s.picks[0]);
-    await p.waitForTimeout(50);
-  }
-  await p.waitForTimeout(n === 1 ? 200 : 2600); await shot('8gold'); await p.waitForSelector('#again', { timeout: 9000 }).catch(() => errs.push('no ending')); await p.waitForTimeout(300); await shot('9end'); const f = await foreign(); if (f.length) errs.push('foreign at the end: ' + f[0]);
-  const end = await p.evaluate(() => document.querySelector('#sheet .lead')?.textContent); if (n !== 3 && !(await p.evaluate(() => document.querySelector('.command')?.textContent ?? '')).includes('kubectl delete deployment my-game-x1y2z3 --namespace demo-system')) errs.push('no command at the end'); const fonts = await p.evaluate(() => ['Pixelify Sans', 'JetBrains Mono'].filter((f) => ![...document.fonts].some((x) => x.family.includes(f) && x.status === 'loaded'))); if (fonts.length) errs.push('fonts not loaded: ' + fonts); if (outside.length) errs.push('loads from outside: ' + outside[0]); await p.click('#roam'); await p.evaluate(() => goTo(83, 8)); await p.waitForTimeout(2500); await shot('9roam'); const roam = await p.evaluate(() => document.querySelector('#console .text')?.textContent);
-  if (!roam) errs.push('no talk while roaming'); if (errs.length) bad++; console.log(name, '|', end, '| turns', turns, '| lowest', low, '|', Math.round((Date.now() - t0) / 1000) + 's | roam:', roam, '| errors', JSON.stringify(errs)); await c.close();
+const [url, folder] = process.argv.slice(2), out = path.resolve(folder), browser = await chromium.launch(), failed = [];
+const ORDER = { name: 'my-game-x1y2z3', namespace: 'demo-system', deployment: 'my-game-x1y2z3', composition: 'my-game', language: 'auto', team: 'Team <b>Robot</b>', difficulty: 'normal', pathColor: '#3ec6ff' };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Opens the game. `order`: undefined keeps the config.js that the chart serves, null removes it, an object replaces parts of it. */
+async function open({ order, save, ...options }) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options }), page = await context.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(`crash: ${String(e).slice(0, 200)}`)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 200)));
+  page.on('request', (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) errors.push(`loads from outside: ${r.url()}`); });
+  if (order !== undefined) await page.route('**/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: order ? `window.GOLDEN_PATH = ${JSON.stringify({ ...ORDER, ...order })};` : '' }));
+  if (save !== undefined) await page.addInitScript(([k, v]) => { if (!sessionStorage.seeded) { localStorage.setItem(k, v); sessionStorage.seeded = 1; } }, [`golden-path-2${order === null ? '' : `/${ORDER.namespace}/${ORDER.name}`}`, typeof save === 'string' ? save : JSON.stringify(save)]);
+  await page.goto(url); await page.waitForFunction(() => document.querySelector('#start')); await page.evaluate(() => document.fonts.ready);
+  return { page, context, errors };
 }
-await b.close(); console.log(bad ? `${bad} RUNS FAILED` : 'ALL RUNS OK'); process.exitCode = bad ? 1 : 0;
+
+/** What a person would notice about the panel: buttons out of sight, text cut off sideways, the focus in the wrong place, unreadable colors. */
+const inspect = () => {
+  const problems = [], q = document.getElementById('sheet').hidden ? document.getElementById('console') : document.getElementById('sheet'), box = q.getBoundingClientRect();
+  if (document.documentElement.scrollWidth > innerWidth) problems.push('the page scrolls sideways'); if (q.scrollWidth > q.clientWidth + 1) problems.push('the panel scrolls sideways');
+  if (box.top < -1 || box.bottom > innerHeight + 1) problems.push(`the panel leaves the window (${Math.round(box.top)} to ${Math.round(box.bottom)})`);
+  const picks = [...q.querySelectorAll('[data-pick]:not(:disabled), #walk, #start')], seen = picks.filter((b) => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && b.contains(e); });
+  if (!seen.length) problems.push('no button is in sight'); if (seen.length < picks.length && innerHeight > 500) problems.push(`${picks.length - seen.length} of ${picks.length} buttons are out of sight`);
+  for (const b of picks) if (b.getBoundingClientRect().height < 43.5) problems.push(`"${b.innerText.slice(0, 20)}" is too low to tap`);
+  if (!q.contains(document.activeElement)) problems.push(`the focus is on ${document.activeElement?.id || document.activeElement?.tagName}`);
+  const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number), hex = (c) => `#${rgb(c).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+  for (const e of q.querySelectorAll('button, .who, h1, h2, .hint, p, td, dt, dd, label')) { if (!e.innerText?.trim() || e.disabled || e.closest(':disabled')) continue; let b = e; while (b && /rgba\(.*, 0\)|transparent/.test(getComputedStyle(b).backgroundColor)) b = b.parentElement; const r = contrast(hex(getComputedStyle(e).color), hex(getComputedStyle(b ?? document.body).backgroundColor)); if (r < 4.5) problems.push(`contrast ${r.toFixed(1)} for "${e.innerText.slice(0, 20)}"`); }
+  return [...new Set(problems)];
+};
+const foreign = (own) => { const all = [], other = own === 'en' ? 'it' : 'en'; (function walk(v) { if (typeof v === 'string') { if (v.length > 14) all.push(v.replace(/<[^>]+>/g, '')); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); })(TEXT[other]); const mine = JSON.stringify(TEXT[own]).replace(/<[^>]+>/g, ''), text = document.getElementById('game').innerText; return all.find((s) => text.includes(s) && !mine.includes(s)); };
+
+async function game(name, { role, how, clumsy, want, resumeAt, ...options }) {
+  const { page, context, errors } = await open(options), t0 = Date.now(), shot = (k) => page.screenshot({ path: `${out}/${name}-${k}.png` });
+  const note = (list, where) => list.forEach((p) => errors.push(`${where}: ${p}`)), press = async (selector) => { if (how === 'touch') await page.tap(selector); else if (how === 'mouse') await page.click(selector); else { await page.focus(selector); await page.keyboard.press('Enter'); } };
+  const lang = await page.evaluate(() => document.documentElement.lang); if (lang !== want) errors.push(`starts in ${lang}, not ${want}`);
+  await shot('00-title'); note(await page.evaluate(inspect), 'title'); await press(`[data-role=${role}]`); await press('#start'); await wait(400); await shot('01-village');
+  const seen = new Set(), tried = new Set(); let turns = 0, same = 0, last = '', resumed = false, low = 99;
+  const answer = async (id) => { await wait(270); const sel = `#console [data-pick="${id}"]`; if (how === 'keyboard') { const n = await page.evaluate((s) => [...document.querySelectorAll('#console .choices [data-pick]')].indexOf(document.querySelector(s)), sel); const only = await page.evaluate((s) => document.activeElement === document.querySelector(s), sel); await page.keyboard.press(only ? 'Enter' : String(n + 1)); } else await press(sel); };
+  for (; turns < 400; turns++) {
+    const s = await page.evaluate(() => { const q = document.getElementById('console'), d = q.querySelector('.choices')?.dataset ?? {}; return { over: !document.getElementById('sheet').hidden || (S.done > 5 && q.hidden), done: S.done, quest: q.className === 'quest', idle: !hero.walk.length && !hero.then, text: q.innerText, trust: S.trust, picks: [...q.querySelectorAll('[data-pick]:not(:disabled)')].map((b) => b.dataset.pick), next: d.next, focus: d.focus, ok: q.querySelector('.parcel')?.dataset.ok, forge: !!q.querySelector('[data-field]'), vault: !!q.querySelector('[data-row]'), good: [...q.querySelectorAll('[data-pick]')].find((b) => [L.village.options[0], L.gate.options(team())[1]].includes(b.innerText))?.dataset.pick }; });
+    if (s.over) break; low = Math.min(low, s.trust); same = s.text === last ? same + 1 : 0; last = s.text; if (same > 70) { errors.push(`stuck at: ${s.text.slice(0, 120)}`); break; }
+    if (s.quest) {
+      if (s.done === resumeAt && !resumed) { resumed = true; await page.reload(); await page.waitForSelector('#resume'); await shot('05-resume'); note(await page.evaluate(inspect), 'resume'); await press('#resume'); await wait(300); if (await page.evaluate(() => S.done) !== resumeAt) errors.push('did not resume where it stopped'); continue; }
+      if (s.done === 1 && !tried.has('note')) { tried.add('note'); await page.evaluate(() => goTo(CHESTS[0].x, CHESTS[0].y)); await page.waitForFunction(() => S.found.length, null, { timeout: 15000 }).catch(() => errors.push('the field note was not found')); continue; }
+      if (s.idle && !tried.has(`quest${s.done}`)) { tried.add(`quest${s.done}`); note(await page.evaluate(inspect), `quest ${s.done}`); }
+      if (s.idle) { await wait(270); if (how === 'keyboard') await page.keyboard.press('Enter'); else await press('#walk'); } await wait(200); continue;
+    }
+    const kind = s.forge ? 'forge' : s.vault ? 'vault' : s.ok ? 'tower' : s.next ? 'fight' : s.picks.includes('look') || s.picks.includes('auto') ? 'dragon' : s.good ? 'question' : s.picks.length > 1 ? 'harbor' : 'talk', tag = `${s.done}-${kind}-${s.picks.length}`, wrong = clumsy && !tried.has(tag); tried.add(tag);
+    if (!seen.has(tag)) { seen.add(tag); await shot(`2${String(seen.size).padStart(2, '0')}-${tag}`); note(await page.evaluate(inspect), tag); }
+    const f = await page.evaluate(foreign, want); if (f) errors.push(`${tag}: wrong language: ${f.slice(0, 60)}`);
+    if (kind === 'forge') { for (let i = 0; i < 6; i++) if (await page.isChecked(`#field-${i}`) !== (wrong ? i > 1 : i < 3)) { if (how === 'keyboard') { await page.focus(`#field-${i}`); await page.keyboard.press('Space'); } else await page.locator(`label[for=field-${i}]`)[how === 'touch' ? 'tap' : 'click'](); } await answer(0); }
+    else if (kind === 'vault') { for (const [i, j] of (wrong ? [2, 2, 0] : clumsy ? [1, 1, 1] : [1, 1, 2]).entries()) await press(`[data-row="${i}"][data-col="${j}"]`); await answer(0); }
+    else if (kind === 'tower') await answer((s.ok === 'true') === !wrong ? 0 : 1);
+    else if (kind === 'fight') await answer(wrong ? 'fix' : s.next !== 'hit' ? 'observe' : await page.evaluate((n) => (n > 1 ? 'access' : 'blueprint'), s.done));
+    else if (kind === 'question') await answer(wrong ? s.picks.find((p) => p !== s.good) : s.good); else await answer(s.picks[0]);
+    await wait(30);
+  }
+  await wait(2600); await shot('80-gold'); await page.waitForSelector('#again', { timeout: 9000 }).catch(() => errors.push('no ending')); await shot('90-end');
+  if (await page.locator('#again').count()) {
+    const end = await page.evaluate(() => ({ text: document.querySelector('.card').innerText, command: document.querySelector('.command')?.textContent, order: !!ORDER, name: CONFIG?.deployment })); if (end.order !== !!end.command || (end.order && !end.command.includes(`kubectl delete deployment ${end.name} `))) errors.push(`command at the end: ${end.command}`);
+    // The ending says "reload": it must survive that.
+    await page.reload(); await page.waitForSelector('#resume'); await press('#resume'); await page.waitForSelector('#roam', { timeout: 3000 }).catch(() => errors.push('the ending is lost after a reload')); await press('#roam'); await wait(400); await page.evaluate(() => goTo(83, 8)); await page.waitForFunction(() => document.querySelector('#console .who'), null, { timeout: 9000 }).catch(() => errors.push('nobody talks after the ending')); await shot('95-walk');
+    console.log(name, `${turns} turns, ${Math.round((Date.now() - t0) / 1000)} s, lowest trust ${low}\n  ${end.text.split('\n').filter((l) => /\d/.test(l)).slice(0, 2).join('\n  ')}`);
+  }
+  if (errors.length) { failed.push(name); console.log(`${name} FAILED\n  ${[...new Set(errors)].join('\n  ')}`); } await context.close();
+}
+
+async function attack(name, options, run) { const o = await open({ order: {}, ...options }); let r; try { r = await run(o.page); } catch (e) { r = String(e).slice(0, 200); } if (r) o.errors.push(r); if (o.errors.length) { failed.push(name); console.log(`${name} FAILED\n  ${o.errors.join('\n  ')}`); } else console.log(`${name}: ok`); await o.context.close(); }
+
+await game('keyboard-it', { role: 'engineer', how: 'keyboard', want: 'it', resumeAt: 3, locale: 'it-IT' }); // with the config.js that the chart serves
+await game('phone-it', { role: 'developer', how: 'touch', clumsy: true, want: 'it', resumeAt: 4, order: { difficulty: 'easy' }, locale: 'it-IT', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+await game('laptop-black-en', { role: 'operator', how: 'mouse', clumsy: true, want: 'en', resumeAt: 2, order: { difficulty: 'hard', pathColor: '#000000' }, locale: 'en-US', viewport: { width: 1280, height: 585 } });
+await game('sideways-en', { role: 'engineer', how: 'touch', want: 'en', resumeAt: 5, order: null, locale: 'de-DE', viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+
+const start = async (page) => { await page.click('#start'); await wait(300); }, frames = (page) => page.evaluate(async () => { const a = last; await new Promise((r) => setTimeout(r, 300)); return last > a; });
+await attack('a double press answers once', {}, async (page) => { await start(page); await page.evaluate(() => goTo(9, 9)); await page.waitForSelector('.who'); await wait(300); const before = await page.innerText('#console'); await page.evaluate(() => { const b = [...document.querySelectorAll('[data-pick]')].find((x) => x.innerText === L.village.options[0]); b.click(); }); await wait(20); const next = await page.innerText('#console'); await page.keyboard.press('Enter'); await wait(60); if (next === before) return 'the first press did nothing'; if (await page.innerText('#console') !== next) return 'the second press skipped a panel'; });
+await attack('a held Enter presses once', {}, async (page) => { await start(page); await page.keyboard.press('Enter'); await page.waitForSelector('.who'); await wait(300); await page.evaluate(() => [...document.querySelectorAll('[data-pick]')].find((x) => x.innerText === L.village.options[0]).click()); await wait(300); const text = await page.innerText('#console'); await page.keyboard.down('Enter'); for (let i = 0; i < 12; i++) { await page.keyboard.down('Enter'); await wait(60); } await page.keyboard.up('Enter'); const now = await page.evaluate(() => S.done); if (now > 1 || await page.innerText('#console') === text) return `after holding Enter: stop ${now}`; });
+await attack('browser shortcuts stay with the browser', {}, async (page) => { await start(page); for (const k of ['Meta+KeyD', 'Control+KeyD', 'Alt+ArrowRight']) await page.keyboard.press(k); await wait(700); if (await page.evaluate(() => hero.x) !== 6) return 'the hero walked away'; });
+await attack('arrow keys walk, and a closed road says so', {}, async (page) => { await start(page); await page.keyboard.down('ArrowRight'); await wait(500); await page.keyboard.up('ArrowRight'); await wait(200); if (await page.evaluate(() => hero.x) < 8) return 'the hero did not walk'; await page.evaluate(() => goTo(40, 10)); if (!(await page.innerText('#hint')).includes('reach')) return 'no word about the closed road'; });
+const good = { playing: true, asked: 'auto', order: { language: 'en', team: 'x', difficulty: 'easy', color: '#ffb52e' }, role: 'operator', done: 2, level: 3, trust: 9, found: ['c1'] };
+for (const [what, save] of Object.entries({ 'not JSON': '{oops', null: 'null', 'a list': '[]', 'wrong role': { ...good, role: 'wizard' }, 'null fields': { ...good, found: null, order: null, level: null, trust: null }, 'odd language': { ...good, order: { ...good.order, language: 'constructor' } }, 'odd numbers': { ...good, done: 2.5, level: 'x', trust: -4, cloud: 9 }, 'far too much': { ...good, done: 99, level: 1e9, trust: 1e9 } })) await attack(`a damaged save: ${what}`, { save }, async (page) => { if (await page.locator('#resume').count()) { await page.click('#resume'); await wait(300); if (await page.locator('#roam').count()) await page.click('#roam'); } else await start(page); if (!await frames(page)) return 'the picture stands still'; if (/NaN|undefined|null/.test(await page.innerText('#game'))) return 'NaN or undefined on the screen'; });
+await attack('a changed order reaches a saved game', { order: { language: 'it', difficulty: 'hard', pathColor: '#ff00aa' }, save: good }, async (page) => { const r = await page.evaluate(() => { document.getElementById('resume').click(); return [S.order.language, S.order.difficulty, S.order.color, S.done, document.documentElement.lang]; }); if (r.join() !== 'it,hard,#ff00aa,2,it') return r.join(); });
+await attack('the language somebody picked stays', { save: { ...good, order: { ...good.order, language: 'it' } } }, async (page) => { const r = await page.evaluate(() => document.documentElement.lang); if (r !== 'it') return r; });
+await attack('a team name is text', {}, async (page) => { if (await page.locator('.order b').count() || !(await page.innerText('.order')).includes('Team <b>Robot</b>')) return 'the name became markup'; });
+await browser.close(); console.log(failed.length ? `\nFAILED: ${failed.join(', ')}` : '\nALL GAMES AND ATTACKS PASSED'); process.exitCode = failed.length ? 1 : 0;

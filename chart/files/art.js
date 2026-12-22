@@ -7,12 +7,14 @@ let view = { w: 0, h: 0, x: 0, y: 0 };
 const shade = (hex, f) => '#' + hex.slice(1).match(/../g).map((v) => Math.max(0, Math.min(255, Math.round(parseInt(v, 16) * f))).toString(16).padStart(2, '0')).join('');
 /** Mixes a color with white. Brightening alone would turn gold into the yellow Krateo reserves for running agents. */
 const pale = (hex, f) => '#' + hex.slice(1).match(/../g).map((v) => Math.round(parseInt(v, 16) + (255 - parseInt(v, 16)) * f).toString(16).padStart(2, '0')).join('');
+const light1 = (hex) => { const [r, g, b] = hex.slice(1).match(/../g).map((v) => parseInt(v, 16) / 255).map((v) => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g + .0722 * b; };
+const contrast = (a, b) => { const [x, y] = [light1(a), light1(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 const rect = (c, x, y, w, h, color) => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), w, h); };
 const blob = (c, x, y, a, b, color) => { c.fillStyle = color; for (let i = -b; i <= b; i++) { const s = Math.round(a * Math.sqrt(1 - (i * i) / (b * b + .01))); c.fillRect(Math.round(x - s), Math.round(y + i), s * 2, 1); } };
 
 function resize() {
   const k = Math.max(2, Math.round(Math.min(innerHeight / (13 * T), innerWidth / (13 * T))));
-  world.width = light.width = view.w = Math.ceil(innerWidth / k); world.height = light.height = view.h = Math.ceil(innerHeight / k);
+  world.width = light.width = view.w = Math.max(1, Math.ceil(innerWidth / k)); world.height = light.height = view.h = Math.max(1, Math.ceil(innerHeight / k));
 }
 
 function person(c, x, y, p, step = 0, face = 'down') {
@@ -79,23 +81,26 @@ function ship(px, py, t, color, away = 0) {
 }
 
 const hero = { x: 6, y: 11, px: 6 * T, py: 11 * T, face: 'down', walk: [], step: 0, then: null };
+let finale = false, pan = 0; // at the end, the view moves out to the ships
 let gold = 0, lights = [0, 0, 0, 0, 0, 0], sail = 0, last = 0;
 function draw(t) {
-  const dt = Math.min(50, t - last); last = t; move(dt); if (S.playing && S.done < 6) S.played += dt;
+  requestAnimationFrame(draw); // first, so that one bad frame never freezes the game
+  const a = calm ? 0 : t, dt = Math.max(0, Math.min(50, t - last)); last = t; move(dt); if (S.playing && S.done < 6) S.played += dt;
   const goal = S.done > 5 ? road.length : S.done ? road.findIndex(([x]) => x === BARRIERS[S.done - 1]) + 1 : 0;
-  gold = calm || Math.abs(goal - gold) < .3 ? goal : gold + Math.sign(goal - gold) * dt / 45;
+  gold = calm ? goal : gold + Math.sign(goal - gold) * Math.min(Math.abs(goal - gold), dt / 45); pan += ((finale ? 70 : 0) - pan) * Math.min(1, dt / 500);
   lights = lights.map((v, i) => { const to = S.done > i ? 1 : i === S.done ? .35 : 0; return calm ? to : v + (to - v) * dt / 700; });
-  view.x = Math.round(Math.max(0, Math.min(W * T - view.w, hero.px + 8 - view.w / 2))); view.y = Math.round(Math.max(0, Math.min(H * T - view.h, hero.py + 8 - view.h * .42)));
+  view.x = Math.round(Math.max(0, Math.min(W * T - view.w, hero.px + 8 + pan - view.w / 2))); view.y = Math.round(Math.max(0, Math.min(H * T - view.h, hero.py + 8 - view.h * .42)));
   if (view.h > H * T) view.y = Math.round((H * T - view.h) / 2);
   wx.fillStyle = '#120e1a'; wx.fillRect(0, 0, view.w, view.h);
   const x0 = Math.max(0, view.x / T | 0), y0 = Math.max(0, view.y / T | 0);
-  for (let y = y0; y < Math.min(H, y0 + view.h / T + 2); y++) for (let x = x0; x < Math.min(W, x0 + view.w / T + 2); x++) tile(x, y, x * T - view.x, y * T - view.y, t, gold);
+  for (let y = y0; y < Math.min(H, y0 + view.h / T + 2); y++) for (let x = x0; x < Math.min(W, x0 + view.w / T + 2); x++) tile(x, y, x * T - view.x, y * T - view.y, a, gold);
   if (S.done > 5 && !calm) sail += dt / 60; else if (S.done > 5) sail = 60;
-  [['#9e00ff', 6], ['#3ea6a0', 9.4], ['#de7a3b', 12.8]].forEach(([c, y], i) => ship(89.5 * T - view.x, y * T - view.y, t, c, S.cloud === i ? sail : 0));
+  [['#9e00ff', 6, 87.2], ['#3ea6a0', 9.4, 89.3], ['#de7a3b', 12.8, 87.2]].forEach(([c, y, x], i) => ship(x * T - view.x, y * T - view.y, a, c, S.cloud === i ? sail : 0));
   // Everything that stands is drawn from the back to the front.
-  const standing = [...BUILDINGS.map((b) => [(b.y + b.h) * T - 4, () => building(b, b.x * T - view.x, b.y * T - view.y, t)]),
-    ...PEOPLE.map((p) => [(p.y + 1) * T, () => { person(wx, p.x * T - view.x, p.y * T - 3 - view.y, p, calm ? 0 : (t / 600 + p.x) | 0); if (p.stop === S.done) { const b = calm ? 0 : Math.sin(t / 200) * 2; rect(wx, p.x * T + 6 - view.x, p.y * T - 17 + b - view.y, 4, 7, S.order.color); rect(wx, p.x * T + 6 - view.x, p.y * T - 8 + b - view.y, 4, 3, S.order.color); } }]),
+  const standing = [...BUILDINGS.map((b) => [(b.y + b.h) * T - 4, () => building(b, b.x * T - view.x, b.y * T - view.y, a)]),
+    ...PEOPLE.map((p) => [(p.y + 1) * T, () => { person(wx, p.x * T - view.x, p.y * T - 3 - view.y, p, (a / 600 + p.x) | 0); if (p.stop === S.done) { const b = Math.sin(a / 200) * 2; rect(wx, p.x * T + 6 - view.x, p.y * T - 17 + b - view.y, 4, 7, S.order.color); rect(wx, p.x * T + 6 - view.x, p.y * T - 8 + b - view.y, 4, 3, S.order.color); } }]),
     ...CHESTS.map((c) => [(c.y + 1) * T, () => { const x = c.x * T - view.x, y = c.y * T - view.y, o = S.found.includes(c.id); rect(wx, x + 2, y + 6, 12, 9, '#8a5a2c'); rect(wx, x + 2, y + (o ? 2 : 5), 12, 4, '#a8713b'); rect(wx, x + 7, y + 8, 2, 3, o ? '#2a1c14' : '#ffb52e'); }]),
+    ...(S.done > 5 ? [[(GOLEM[1] + 1) * T, () => golem(wx, GOLEM[0] * T + 2 - view.x, GOLEM[1] * T - 20 - view.y, a)]] : []),
     [hero.py + T, () => person(wx, hero.px - view.x, hero.py - 3 - view.y, { ...LOOKS[S.role], scroll: S.done > 0 || S.met ? S.order.color : null }, hero.walk.length ? hero.step : 0, hero.face)]];
   standing.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
   // Night falls on every stop that isn't finished.
@@ -105,8 +110,7 @@ function draw(t) {
   wx.drawImage(light, 0, 0);
   // Fireflies live where the road is golden.
   if (!calm) for (let i = 0; i < 70; i++) { const [a, b] = road[(i * 37) % road.length]; if (roadIndex.get(a + b * W) >= gold) continue; const f = t / 1700 + i * 2.3, x = a * T + Math.sin(f) * 26 - view.x, y = b * T + Math.cos(f * 1.3) * 22 - 6 - view.y; if (Math.sin(f * 2.1) > -.3) rect(wx, x, y, 1, 1, pale(S.order.color, .45)); }
-  if (arena) arena(t);
-  requestAnimationFrame(draw);
+  if (arena) arena(t, a);
 }
 function move(dt) {
   if (!hero.walk.length) { const k = S.playing && !busyNow && keyStep(); if (k) hero.walk = [k]; else { if (hero.then) { const f = hero.then; hero.then = null; f(); } return; } }
@@ -124,7 +128,7 @@ function keyStep() {
 // ---- the arena, a small stage above the fight's buttons
 const AW = 240, AH = 104;
 function stage(c, t, floor, sky) { rect(c, 0, 0, AW, AH, sky); for (let i = 0; i < 26; i++) rect(c, hash(i, 1) * AW, hash(i, 2) * 50, 1, 1, '#ffffff66'); rect(c, 0, 74, AW, 30, floor); for (let i = 0; i < 12; i++) rect(c, i * 22 - 4, 78 + (i % 3) * 8, 12, 2, shade(floor, 1.25)); }
-const big = (c, x, y, p, t) => { c.save(); c.translate(x, y); c.scale(2, 2); person(c, 0, 0, p, calm ? 0 : (t / 500) | 0, 'right'); c.restore(); };
+const big = (c, x, y, p, t) => { c.save(); c.translate(x, y); c.scale(2, 2); person(c, 0, 0, p, (t / 500) | 0, 'right'); c.restore(); };
 const FOES = {
   server(c, x, y, t) { // a hand-built server, frozen in time
     const s = calm ? 0 : Math.round(Math.sin(t / 300)); x += s; blob(c, x + 22, y + 60, 26, 3, '#0007'); rect(c, x, y, 44, 60, '#8fb3d9'); rect(c, x + 3, y + 3, 38, 54, '#33485f');
@@ -142,6 +146,10 @@ const FOES = {
     for (let i = 0; i < 7; i++) { rect(c, hx + 4 + i, hy - 9 - i, 3, 3, '#ece6f7'); rect(c, hx + 9 + i, hy - 6 - i, 3, 3, '#cfc8e0'); } for (let i = 0; i < 4; i++) rect(c, hx - 17 + i * 5, hy + 7, 2, 3, '#fff'); rect(c, x + 30, y + 58, 10, 10, d); rect(c, x + 58, y + 58, 10, 10, d);
   },
 };
+/** A big attack is coming: a red mark over the foe, with a shape of its own. */
+const warn = (c, x, y, t) => { const b = Math.round(Math.sin(t / 160)); for (let i = 0; i < 9; i++) rect(c, x - i, y + i + b, i * 2 + 1, 1, '#f98a8a'); rect(c, x, y + 3 + b, 1, 3, '#1a1523'); rect(c, x, y + 7 + b, 1, 1, '#1a1523'); };
+/** One part of the shop. Its lamp shows a tick or a cross, not only a color. */
+function crate(c, x, y, off) { rect(c, x, y, 17, 15, '#a8713b'); rect(c, x, y + 6, 17, 2, '#7a4a2c'); rect(c, x + 4, y - 8, 9, 8, off ? '#f98a8a' : '#3ee0a6'); for (let i = 0; i < 5; i++) if (off) { rect(c, x + 6 + i, y - 6 + i, 1, 1, '#1a1523'); rect(c, x + 10 - i, y - 6 + i, 1, 1, '#1a1523'); } else rect(c, x + 6 + i, i < 2 ? y - 4 + i : y - 1 - i, 1, 1, '#1a1523'); }
 let arena = null, floats = [];
 /** A number that rises from a hit and fades. */
 const pop = (text, x, y, color) => { floats.push({ text, x, y, color, at: performance.now() }); floats = floats.slice(-6); };

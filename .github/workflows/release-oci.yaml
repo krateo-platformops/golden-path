@@ -14,7 +14,12 @@ permissions:
   contents: read
 
 jobs:
+  # A published version can't be changed, so nothing is published from a commit that fails a test.
+  test:
+    uses: ./.github/workflows/test.yaml
+
   release-oci:
+    needs: test
     uses: krateo-platformops/.github/.github/workflows/release-oci.yaml@334316a50318859713846f018baece8ce7fb1b8e # 3.11.0
     permissions:
       contents: read

@@ -1,3 +1,3 @@
-The Golden Path is ready. To play:
-  kubectl port-forward --namespace {{ .Release.Namespace }} service/{{ .Release.Name }} 8080:80
-Then open http://localhost:8080.
+The Golden Path is installed. When its pod is ready, play it:
+  kubectl port-forward --namespace {{ .Release.Namespace }} service/{{ include "golden-path.name" . }} 8080:80
+Then open http://localhost:8080. The connection ends when the pod is replaced: run the command again.
