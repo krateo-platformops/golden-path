@@ -1,0 +1,19 @@
+{{- /* Every file of the game is served from this ConfigMap, so there is no image to build. */}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "golden-path.labels" . | nindent 4 }}
+data:
+  config.js: |-
+    window.GOLDEN_PATH = {{ dict "name" .Release.Name "namespace" .Release.Namespace "composition" (.Values.global.compositionName | default "") "language" .Values.language "team" .Values.team "difficulty" .Values.difficulty "pathColor" .Values.pathColor | toJson }};
+  {{- range list "index.html" "style.css" "world.js" "art.js" "text.js" "play.js" "logo.svg" "FONTS-LICENSE.txt" }}
+  {{ . }}: |-
+    {{- $.Files.Get (printf "files/%s" .) | nindent 4 }}
+  {{- end }}
+binaryData:
+  {{- range $path, $_ := .Files.Glob "files/*.woff2" }}
+  {{ base $path }}: {{ $.Files.Get $path | b64enc }}
+  {{- end }}

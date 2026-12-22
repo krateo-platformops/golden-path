@@ -1,0 +1,13 @@
+apiVersion: v2
+name: golden-path
+description: The Golden Path, a small role-playing game about Krateo that runs in the browser. The service that readers order in the Krateo quickstart.
+type: application
+# The release workflow sets version and appVersion to the git tag.
+version: CHART_VERSION
+appVersion: CHART_VERSION
+home: https://github.com/krateo-platformops/golden-path
+sources:
+  - https://github.com/krateo-platformops/golden-path
+maintainers:
+  - name: Krateo PlatformOps
+    url: https://github.com/krateo-platformops

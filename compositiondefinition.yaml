@@ -1,0 +1,11 @@
+# Registers the chart with Krateo. The release workflow sets the version to the tag
+# and ships this file inside the chart package.
+apiVersion: core.krateo.io/v1alpha1
+kind: CompositionDefinition
+metadata:
+  name: golden-path
+  namespace: demo-system
+spec:
+  chart:
+    url: oci://ghcr.io/krateo-platformops/charts/golden-path
+    version: CHART_VERSION

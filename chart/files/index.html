@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Golden Path</title>
+<meta name="description" content="A small role-playing game about Krateo: carry a developer's request along the golden path to the cloud.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="world" tabindex="0" ></canvas>
+  <header id="hud" hidden>
+    <img src="logo.svg" alt="Krateo PlatformOps">
+    <span class="stat"><span id="trust-name"></span> <span class="bar"><i id="trust-bar"></i></span> <b id="trust"></b></span>
+    <span class="stat"><span id="level-name"></span> <b id="level"></b></span>
+    <span class="stat"><span id="path-name"></span> <b id="path"></b></span>
+    <span class="tools"><button id="language" type="button"></button><button id="sound" type="button" aria-pressed="false"></button></span>
+  </header>
+  <section id="console" aria-live="polite" hidden></section>
+  <div id="sheet"></div>
+</main>
+<script src="config.js"></script>
+<script src="world.js"></script>
+<script src="art.js"></script>
+<script src="text.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

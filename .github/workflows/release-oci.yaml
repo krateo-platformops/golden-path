@@ -1,0 +1,25 @@
+# Publishes chart/ to oci://ghcr.io/krateo-platformops/charts/golden-path when a release tag is pushed.
+name: release-oci
+
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+    inputs:
+      chart_version:
+        description: "Chart version (CHART_VERSION). Default: the git tag."
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  release-oci:
+    uses: krateo-platformops/.github/.github/workflows/release-oci.yaml@334316a50318859713846f018baece8ce7fb1b8e # 3.11.0
+    permissions:
+      contents: read
+      packages: write
+    with:
+      chart_version: ${{ github.event.inputs.chart_version || '' }}
+      # Published to GHCR only, not listed in the krateo-blueprints index.
+      index_channel: none

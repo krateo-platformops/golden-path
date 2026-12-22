@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The Golden Path",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "description": "Set by Krateo when it installs the chart. Leave it empty."
+    },
+    "language": {
+      "type": "string",
+      "description": "Language of the game. auto follows the player's browser. Players can switch at any time.",
+      "enum": ["auto", "en", "it"],
+      "default": "auto"
+    },
+    "team": {
+      "type": "string",
+      "description": "The team that needs a web shop.",
+      "minLength": 1,
+      "maxLength": 24,
+      "default": "Team Aurora"
+    },
+    "difficulty": {
+      "type": "string",
+      "description": "How hard monsters hit.",
+      "enum": ["easy", "normal", "hard"],
+      "default": "normal"
+    },
+    "pathColor": {
+      "type": "string",
+      "description": "Color of the finished path, as #rrggbb.",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "default": "#ffb52e"
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The web server that serves the game, pinned by digest.",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "description": "Image repository, without a tag or digest.",
+          "minLength": 1,
+          "default": "public.ecr.aws/nginx/nginx-unprivileged"
+        },
+        "digest": {
+          "type": "string",
+          "description": "Image digest.",
+          "pattern": "^sha256:[a-f0-9]{64}$",
+          "default": "sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607"
+        }
+      }
+    }
+  }
+}

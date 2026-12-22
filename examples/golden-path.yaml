@@ -1,0 +1,10 @@
+# An order for the game, once the golden-path CompositionDefinition reports Ready.
+# The API version follows the chart version: chart 1.0.0 serves composition.krateo.io/v1-0-0.
+apiVersion: composition.krateo.io/v1-0-0
+kind: GoldenPath
+metadata:
+  name: my-game
+  namespace: demo-system
+spec:
+  team: Team Aurora
+  difficulty: normal
