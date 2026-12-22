@@ -4,6 +4,8 @@ A small role-playing game about Krateo that runs in the browser, packaged as a H
 
 The help desk is serving number 37, and Dana, who needs a web shop, has number 4,812. You take the request up through the office building yourself, and the line on the floor behind you turns to gold. Each of the six floors stands for something a platform does: a request, blueprints, access, policies, costs and clouds. On the roof you meet a controller that repairs what drifts.
 
+The goal is to open the shop before the holidays. Every floor gives one approval, every mistake costs days, and at zero the holidays start without the shop.
+
 The game takes about 10 minutes, in English or Italian, with keyboard, mouse or touch. It is plain HTML, CSS and JavaScript in a ConfigMap, served by an unprivileged nginx. There is no image to build, and the page loads nothing from outside the cluster.
 
 ## Values
@@ -14,7 +16,7 @@ Every value is a field in the order form, and all of them have a default.
 |---|---|---|
 | `language` | `auto` | `en`, `it`, or `auto` for the language of the player's browser. Players can switch at any time |
 | `team` | `Team Aurora` | The team that needs a web shop, up to 24 characters |
-| `difficulty` | `normal` | How hard opponents hit: `easy`, `normal` or `hard` |
+| `difficulty` | `normal` | How much time there is: `easy` 30 days, `normal` 20, `hard` 14 |
 | `company.name` | `Sunny Feet` | The name on the wall of the lobby and on the roof, up to 20 characters |
 | `company.product` | `shoes` | What the web shop sells, up to 30 characters |
 | `office.time` | `evening` | `evening` or `day` |
@@ -61,12 +63,12 @@ Everything is in [chart/files](chart/files), and there is no build step. To try 
 | File | What it holds |
 |---|---|
 | `text.js` | Every sentence, once per language. To add a language, add a block with the same keys, and its code to `language` in the schema |
-| `rules.js` | The numbers of fights and puzzles |
+| `rules.js` | The numbers: days, costs, and the puzzle of the old server |
 | `world.js` | The building: floors, furniture, lifts, and who stands where |
 | `art.js` | All drawing |
-| `play.js` | The story, puzzles, fights and sound |
+| `play.js` | The story, puzzles and sound |
 
-The tests check that the languages match, that the map can be walked, that fights reward thinking, and that no value of the chart can add anything to what it installs. Then a robot plays the installed game in a cluster with the strictest pod rules: by keyboard only, by touch, in small windows and with damaged saves.
+The tests check that the languages match, that the map can be walked, that the puzzles reward thinking, and that no value of the chart can add anything to what it installs. Then a robot plays the installed game in a cluster with the strictest pod rules: by keyboard only, by touch, in small windows and with damaged saves.
 
 ```sh
 node tests/text.mjs && node tests/map.mjs && node tests/rules.mjs -v

@@ -52,7 +52,12 @@ p { margin: 0; }
 .who small { font: 400 .8rem var(--body); color: var(--ink-2); margin-left: .5rem; }
 .text { margin: .35rem 0 .9rem; max-width: 65ch; }
 .text:focus, h1:focus { outline: none; } /* it receives the focus only so that a screen reader reads it; the buttons show theirs */
-.next { margin-top: .5rem; color: var(--ink-2); } .next.storm, .next.hide { color: var(--bad); font-weight: 700; }
+.text p { margin-top: .5rem; } .next { color: var(--ink-2); } .cost { color: var(--bad); }
+.goal { margin: .3rem 0; padding: .3rem .7rem; border-left: 4px solid var(--gold); background: #2b2140; font-weight: 700; }
+.how { display: grid; gap: .5rem; margin: 0; padding: .8rem 1rem .8rem 2.4rem; background: #2b2140; border-left: 4px solid var(--gold); max-width: 68ch; } .how b { color: var(--gold); }
+.parts { display: grid; gap: .35rem; margin-bottom: .8rem; }
+.part { display: grid; grid-template-columns: 1fr 9.5rem auto; gap: .6rem; align-items: center; min-height: 2.75rem; padding: 0 0 0 .8rem; background: #241c33; border-left: 4px solid var(--good); } .part.off { border-color: var(--bad); background: #3a2030; } .part.safe { border-color: #6fa4ff; background: #1c2a4c; }
+.part span { color: var(--good); } .part.off span { color: var(--bad); font-weight: 700; } .part.safe span { color: #a9c8ff; }
 .rules { margin: .4rem 0 0; padding-left: 1.3rem; }
 .choices { display: flex; flex-wrap: wrap; gap: .6rem; }
 .choices.stack { flex-direction: column; align-items: stretch; }
@@ -75,6 +80,7 @@ p { margin: 0; }
 .foes { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; justify-content: space-between; margin-bottom: .5rem; }
 
 .state .off { color: var(--bad); font-weight: 700; } .state .on { color: var(--good); } .state td, .state th { padding-block: .3rem; }
+#console:has(.parts) #arena { max-height: 20vh; } #console:has(.parts) .part { min-height: 2.75rem; }
 /* The answers stay in sight when the panel has to scroll. */
 #console > .choices { position: sticky; bottom: -1.1rem; margin: 0 -1.2rem -1.1rem; padding: .7rem 1.2rem 1.1rem; background: var(--panel); }
 
@@ -88,7 +94,7 @@ p { margin: 0; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.4rem; align-items: start; }
 .two > * { min-width: 0; }
 .order { background: #0c0912; padding: .9rem 1rem; border: 2px solid var(--line); display: grid; gap: .45rem; }
-.order div { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: .6rem; }
+.order div { display: grid; grid-template-columns: 10rem 1fr; align-items: center; gap: .6rem; }
 .order code { color: var(--violet); }
 .order pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; } .order pre i { font-style: normal; color: var(--ink-2); }
 .swatch { display: inline-block; width: .9em; height: .9em; margin-left: .5rem; vertical-align: -.1em; background: var(--path); }
@@ -104,6 +110,7 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; ver
 @media (min-width: 48rem) { .card td:first-child { white-space: nowrap; } }
 @media (max-width: 34rem) {
   body { font-size: 14px; }
+  .part { grid-template-columns: 1fr auto; gap: 0 .6rem; padding-block: .1rem; } .part span { grid-row: 2; font-size: .85rem; } .part button { grid-row: 1 / 3; grid-column: 2; padding: .3rem .6rem; } .how { padding: .6rem .8rem .6rem 2rem; }
   .pick { grid-template-columns: 1fr; gap: .25rem; margin: .5rem 0; } .pick button { padding: .3rem .45rem; font-size: .9rem; } .pick button small { font-size: .82rem; }
   #hud { gap: .4rem .8rem; padding: .6rem .8rem; } #hud img { height: 1.4rem; } .bar { width: 4.5rem; } .stat { font-size: .8rem; } #language, #sound { padding: .2rem .5rem; }
   #console { bottom: .5rem; width: calc(100% - 1rem); padding: .8rem .9rem; } #console > .choices { bottom: -.8rem; margin: 0 -.9rem -.8rem; padding: .6rem .9rem .8rem; }

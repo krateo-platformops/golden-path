@@ -4,7 +4,7 @@ language: auto
 # The team that needs a web shop.
 team: Team Aurora
 
-# How hard opponents hit: easy, normal or hard.
+# How much time there is before the holidays: easy (30 days), normal (20) or hard (14).
 difficulty: normal
 
 company:

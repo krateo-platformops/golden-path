@@ -22,7 +22,7 @@
     "difficulty": {
       "type": "string",
       "title": "Difficulty",
-      "description": "How hard opponents hit.",
+      "description": "How much time there is before the holidays: 30, 20 or 14 days.",
       "enum": ["easy", "normal", "hard"],
       "default": "normal"
     },
