@@ -35,7 +35,7 @@ p { margin: 0; }
 [hidden] { display: none !important; }
 
 /* Heads-up display */
-#hud { position: absolute; inset: 0 0 auto 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center; padding: .7rem 1rem; background: linear-gradient(#120e1aee, #120e1a00); pointer-events: none; }
+#hud { position: absolute; inset: 0 0 auto 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center; padding: .7rem 1rem; background: linear-gradient(#120e1af5 45%, #120e1ab8 75%, #120e1a00); pointer-events: none; }
 #hud > * { pointer-events: auto; }
 #hud img { height: 1.7rem; width: auto; display: block; }
 .stat { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--ink-2); }

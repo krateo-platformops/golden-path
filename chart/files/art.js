@@ -96,7 +96,7 @@ const THINGS = {
 };
 function airship(f, i, t) {
   const color = ['#9e5cff', '#36c2b4', '#ff8a4c'][i], gone = S.done > 5 && S.cloud === i ? sail : 0, away = gone * gone * 14, cx = f.x + 2 - away, cy = f.y + 1.5 - away * .2, z = 1.9 + Math.sin(t / 900 + i * 2) * .08 + gone * 4; if (away > 30) return;
-  const [p, q] = P(cx, cy, z), r = U * 1.55; const [a, b] = P(cx, cy); oval(wx, a, b, U * 1.2 * (1 - gone * .6), U * .5 * (1 - gone * .6), '#05030a44');
+  const [p, q] = P(cx, cy, z), r = U * 1.55; const [a, b] = P(cx, cy); if (gone < .5) oval(wx, a, b, U * 1.2 * (1 - gone), U * .5 * (1 - gone), '#05030a44');
   if (!gone) { wx.strokeStyle = T_('#8a849e'); wx.lineWidth = 1.5; wx.beginPath(); for (const d of [-.8, .8]) { wx.moveTo(p + d * U, q + U * .45); wx.lineTo(...P(f.x + 2 + d, f.y + 1.5 - d * .3)); } wx.stroke(); }
   poly(wx, [[p + r * .8, q - U * .1], [p + r * 1.3, q - U * .62], [p + r * 1.25, q + U * .5]], T_(dark(color, .3))); round(wx, p - U * .5, q + U * .5, U, U * .36, U * .12, T_('#3a3350')); for (let k = 0; k < 3; k++) round(wx, p - U * .38 + k * U * .28, q + U * .58, U * .18, U * .13, 2, '#ffe2a0');
   const g = wx.createLinearGradient(0, q - U * .8, 0, q + U * .7); g.addColorStop(0, T_(pale(color, .45))); g.addColorStop(.55, T_(color)); g.addColorStop(1, T_(dark(color, .35))); oval(wx, p, q, r, U * .66, g); wx.strokeStyle = glass('#ffffff', .22); wx.lineWidth = 1.2; for (const d of [.3, .62]) { wx.beginPath(); wx.ellipse(p, q, r, U * .66 * d, 0, 0, 7); wx.stroke(); }
