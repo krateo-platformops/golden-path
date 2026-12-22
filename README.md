@@ -2,18 +2,25 @@
 
 A small role-playing game about Krateo that runs in the browser, packaged as a Helm chart. It is made to be the service that readers order in the [Krateo quickstart](https://krateo-platformops.github.io/krateo-docs/next/get-started/quickstart).
 
-The ticket office is serving number 37, and Dana, who needs a web shop, has number 4,812. You carry the request to the cloud yourself, and the road behind you turns to gold. The six stops stand for what a platform does: a request, blueprints, access, policies, costs and clouds. At the last one you meet a controller that repairs what drifts.
+The help desk is serving number 37, and Dana, who needs a web shop, has number 4,812. You take the request up through the office building yourself, and the line on the floor behind you turns to gold. Each of the six floors stands for something a platform does: a request, blueprints, access, policies, costs and clouds. On the roof you meet a controller that repairs what drifts.
 
 The game takes about 10 minutes, in English or Italian, with keyboard, mouse or touch. It is plain HTML, CSS and JavaScript in a ConfigMap, served by an unprivileged nginx. There is no image to build, and the page loads nothing from outside the cluster.
 
 ## Values
 
+Every value is a field in the order form, and all of them have a default.
+
 | Value | Default | What it does |
 |---|---|---|
 | `language` | `auto` | `en`, `it`, or `auto` for the language of the player's browser. Players can switch at any time |
 | `team` | `Team Aurora` | The team that needs a web shop, up to 24 characters |
-| `difficulty` | `normal` | How hard monsters hit: `easy`, `normal` or `hard` |
-| `pathColor` | `#ffb52e` | Color of the finished path, as `#rrggbb` |
+| `difficulty` | `normal` | How hard opponents hit: `easy`, `normal` or `hard` |
+| `company.name` | `Sunny Feet` | The name on the wall of the lobby and on the roof, up to 20 characters |
+| `company.product` | `shoes` | What the web shop sells, up to 30 characters |
+| `office.time` | `evening` | `evening` or `day` |
+| `office.pet` | `cat` | Who follows you through the building: `cat`, `dog`, `robot` or `none` |
+| `office.pathColor` | `#ffb52e` | Color of the golden path, as `#rrggbb` |
+| `finalMessage` | empty | What your platform team wants to tell people at the end, up to 200 characters |
 
 The web server's image is fixed in the chart on purpose: as a value, it would let everybody who may order the game run any image. Progress is saved in the player's browser.
 
@@ -55,7 +62,7 @@ Everything is in [chart/files](chart/files), and there is no build step. To try 
 |---|---|
 | `text.js` | Every sentence, once per language. To add a language, add a block with the same keys, and its code to `language` in the schema |
 | `rules.js` | The numbers of fights and puzzles |
-| `world.js` | The map, and who stands where |
+| `world.js` | The building: floors, furniture, lifts, and who stands where |
 | `art.js` | All drawing |
 | `play.js` | The story, puzzles, fights and sound |
 

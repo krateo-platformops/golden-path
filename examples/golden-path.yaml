@@ -8,3 +8,10 @@ metadata:
 spec:
   team: Team Aurora
   difficulty: normal
+  company:
+    name: Sunny Feet
+    product: shoes
+  office:
+    time: day
+    pet: dog
+  finalMessage: Your next order is a real one. Ask us in the platform channel!

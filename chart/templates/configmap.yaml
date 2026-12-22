@@ -1,4 +1,5 @@
 {{- /* Every file of the game is served from this ConfigMap, so there is no image to build. */}}
+{{- $company := .Values.company | default dict }}{{- $office := .Values.office | default dict }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -8,7 +9,7 @@ metadata:
     {{- include "golden-path.labels" . | nindent 4 }}
 data:
   config.js: |-
-    window.GOLDEN_PATH = {{ dict "name" .Release.Name "namespace" .Release.Namespace "deployment" (include "golden-path.name" .) "composition" ((.Values.global | default dict).compositionName | default "") "language" .Values.language "team" .Values.team "difficulty" .Values.difficulty "pathColor" .Values.pathColor | toJson }};
+    window.GOLDEN_PATH = {{ dict "name" .Release.Name "namespace" .Release.Namespace "deployment" (include "golden-path.name" .) "composition" ((.Values.global | default dict).compositionName | default "") "language" .Values.language "team" .Values.team "difficulty" .Values.difficulty "company" $company.name "product" $company.product "time" $office.time "pet" $office.pet "pathColor" $office.pathColor "finalMessage" .Values.finalMessage | toJson }};
   {{- range list "index.html" "style.css" "rules.js" "world.js" "art.js" "text.js" "play.js" "logo.svg" "FONTS-LICENSE.txt" }}
   {{ . }}: |-
     {{- $.Files.Get (printf "files/%s" .) | nindent 4 }}

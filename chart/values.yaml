@@ -4,11 +4,25 @@ language: auto
 # The team that needs a web shop.
 team: Team Aurora
 
-# How hard monsters hit: easy, normal or hard.
+# How hard opponents hit: easy, normal or hard.
 difficulty: normal
 
-# Color of the finished path, as #rrggbb.
-pathColor: "#ffb52e"
+company:
+  # The name on the wall of the lobby and on the roof.
+  name: Sunny Feet
+  # What the web shop sells.
+  product: shoes
+
+office:
+  # Time of day: evening or day.
+  time: evening
+  # Who follows you through the building: cat, dog, robot or none.
+  pet: cat
+  # Color of the golden path, as #rrggbb.
+  pathColor: "#ffb52e"
+
+# What your platform team wants to tell people at the end, for example where to order their first real service.
+finalMessage: ""
 
 # Set by Krateo when it installs the chart. Leave it empty.
 global: {}

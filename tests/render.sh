@@ -8,12 +8,12 @@ cp -R chart "$work/chart"; sed -i.bak 's/CHART_VERSION/0.0.0/g' "$work/chart/Cha
 render() { helm template "$@" --namespace demo-system; }
 helm lint --strict "$work/chart"
 # Krateo passes `global`; plain Helm doesn't. Both must work, and so must a name that starts with a digit.
-render my-game-x1y2z3 "$work/chart" --set global.compositionName=my-game --set-string 'team=A & <b>"Söhne"</b>' --set difficulty=hard --set pathColor=#3ec6ff --set language=it > "$work/order.yaml"
+render my-game-x1y2z3 "$work/chart" --set global.compositionName=my-game --set-string 'team=A & <b>"Söhne"</b>' --set difficulty=hard --set office.pathColor=#3ec6ff --set office.pet=dog --set office.time=day --set-string 'company.name=Räder & Co' --set-string 'company.product="bikes" <i>' --set-string 'finalMessage=Ask us: #platform' --set language=it > "$work/order.yaml"
 render plain "$work/chart" > "$work/plain.yaml"
-render 2048-game "$work/chart" --set global=null --set team=null --set pathColor=null > "$work/digit.yaml"
+render 2048-game "$work/chart" --set global=null --set team=null --set company=null --set office=null > "$work/digit.yaml"
 # The schema must refuse these, and the message must come from the schema, not from a broken template.
-printf 'team: "x\\"\\n---\\nkind: ClusterRoleBinding"\npathColor: "#ffffff\\"\\n---\\nkind: ClusterRoleBinding"\n' > "$work/evil.yaml"
-for wrong in "--set pathColor=red" "--set difficulty=impossible" "--set language=xx" "--set team=" "--set unknown=1" "--set image.repository=evil" "-f $work/evil.yaml"; do
+printf 'team: "x\\"\\n---\\nkind: ClusterRoleBinding"\noffice:\n  pathColor: "#ffffff\\"\\n---\\nkind: ClusterRoleBinding"\n' > "$work/evil.yaml"
+for wrong in "--set office.pathColor=red" "--set office.pet=lion" "--set office.time=noon" "--set company.name=" "--set company.logo=x" "--set difficulty=impossible" "--set language=xx" "--set team=" "--set unknown=1" "--set image.repository=evil" "-f $work/evil.yaml"; do
   # shellcheck disable=SC2086
   if message=$(render bad "$work/chart" $wrong 2>&1); then echo "the chart accepted: $wrong"; exit 1; fi
   grep -q "values don't meet the specifications of the schema" <<< "$message" || { echo "not refused by the schema: $wrong: $message"; exit 1; }

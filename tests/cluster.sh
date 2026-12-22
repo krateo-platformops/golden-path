@@ -13,7 +13,7 @@ helm install my-game "$work/chart" --namespace games --set global.compositionNam
 connect
 headers=$(curl -fsSI http://localhost:8080/config.js); echo "$headers"
 for want in 'Cache-Control: no-cache' 'Content-Security-Policy:' 'Content-Type: application/javascript'; do grep -qi "$want" <<< "$headers" || { echo "missing header: $want"; exit 1; }; done
-curl -fsSI http://localhost:8080/pixelify-sans-700.woff2 | grep -qi 'Content-Type: font/woff2'
+curl -fsSI http://localhost:8080/syne-700.woff2 | grep -qi 'Content-Type: font/woff2'
 node tests/play.mjs http://localhost:8080/ "$pictures"
 # A changed order replaces the pod, and the new values are served.
 helm upgrade my-game "$work/chart" --namespace games --set global.compositionName=my-game --set difficulty=hard --wait --timeout 3m

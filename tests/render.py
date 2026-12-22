@@ -22,7 +22,7 @@ def load(name):
 
 # What the game receives must be exactly what was ordered.
 config, order = load('order')
-want = {'name': 'my-game-x1y2z3', 'namespace': 'demo-system', 'deployment': 'my-game-x1y2z3', 'composition': 'my-game', 'language': 'it', 'team': 'A & <b>"Söhne"</b>', 'difficulty': 'hard', 'pathColor': '#3ec6ff'}
+want = {'name': 'my-game-x1y2z3', 'namespace': 'demo-system', 'deployment': 'my-game-x1y2z3', 'composition': 'my-game', 'language': 'it', 'team': 'A & <b>"Söhne"</b>', 'difficulty': 'hard', 'company': 'Räder & Co', 'product': '"bikes" <i>', 'time': 'day', 'pet': 'dog', 'pathColor': '#3ec6ff', 'finalMessage': 'Ask us: #platform'}
 assert order == want, f'the game would receive {order}'
 _, plain = load('plain')
 assert plain['composition'] == '' and plain['team'] == 'Team Aurora' and plain['difficulty'] == 'normal', plain
