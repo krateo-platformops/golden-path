@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Release.Name }}
+  name: {{ include "golden-path.name" . }}
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "golden-path.labels" . | nindent 4 }}

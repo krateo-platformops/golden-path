@@ -4,15 +4,17 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The release runs these tests on the tagged commit before it publishes anything.
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
   test:
-    name: Chart, texts and a full playthrough
+    name: Rules, texts, chart and a full playthrough
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -20,12 +22,21 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - run: node tests/rules.mjs -v
       - run: node tests/text.mjs
       - run: node tests/map.mjs
-      - name: Render the chart into the site it serves
+      - name: Render the chart, attack its values, and unpack the site
         run: tests/render.sh "$RUNNER_TEMP/site"
-      # A robot plays the rendered game to the end, in both languages, on desktop and phone.
       - name: Install a browser
         run: npm install --no-save --no-audit --no-fund playwright@1.66.1 && npx playwright install --with-deps chromium
-      - name: Play the game
-        run: mkdir -p "$RUNNER_TEMP/pictures" && node tests/play.mjs "$RUNNER_TEMP/site" "$RUNNER_TEMP/pictures"
+      # The robot plays the installed game, the way a reader reaches it.
+      - name: Install the chart in a cluster and play
+        run: tests/cluster.sh "$RUNNER_TEMP/pictures"
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: ignore
+          retention-days: 14

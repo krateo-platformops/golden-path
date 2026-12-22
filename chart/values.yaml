@@ -4,16 +4,25 @@ language: auto
 # The team that needs a web shop.
 team: Team Aurora
 
-# How hard monsters hit: easy, normal or hard.
+# How much time there is before the holidays: easy (30 days), normal (20) or hard (14).
 difficulty: normal
 
-# Color of the finished path, as #rrggbb.
-pathColor: "#ffb52e"
+company:
+  # The name on the wall of the lobby and on the roof.
+  name: Sunny Feet
+  # What the web shop sells.
+  product: shoes
+
+office:
+  # Time of day: evening or day.
+  time: evening
+  # Who follows you through the building: cat, dog, robot or none.
+  pet: cat
+  # Color of the golden path, as #rrggbb.
+  pathColor: "#ffb52e"
+
+# What your platform team wants to tell people at the end, for example where to order their first real service.
+finalMessage: ""
 
 # Set by Krateo when it installs the chart. Leave it empty.
 global: {}
-
-# The web server that serves the game, pinned by digest (nginx-unprivileged 1.30.9, for amd64 and arm64).
-image:
-  repository: public.ecr.aws/nginx/nginx-unprivileged
-  digest: sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607

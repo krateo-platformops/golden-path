@@ -4,18 +4,16 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "global": {
-      "type": "object",
-      "description": "Set by Krateo when it installs the chart. Leave it empty."
-    },
     "language": {
       "type": "string",
+      "title": "Language",
       "description": "Language of the game. auto follows the player's browser. Players can switch at any time.",
       "enum": ["auto", "en", "it"],
       "default": "auto"
     },
     "team": {
       "type": "string",
+      "title": "Team",
       "description": "The team that needs a web shop.",
       "minLength": 1,
       "maxLength": 24,
@@ -23,34 +21,75 @@
     },
     "difficulty": {
       "type": "string",
-      "description": "How hard monsters hit.",
+      "title": "Difficulty",
+      "description": "How much time there is before the holidays: 30, 20 or 14 days.",
       "enum": ["easy", "normal", "hard"],
       "default": "normal"
     },
-    "pathColor": {
-      "type": "string",
-      "description": "Color of the finished path, as #rrggbb.",
-      "pattern": "^#[0-9a-fA-F]{6}$",
-      "default": "#ffb52e"
-    },
-    "image": {
+    "company": {
       "type": "object",
+      "title": "Company",
+      "description": "The company in the game.",
       "additionalProperties": false,
-      "description": "The web server that serves the game, pinned by digest.",
       "properties": {
-        "repository": {
+        "name": {
           "type": "string",
-          "description": "Image repository, without a tag or digest.",
+          "title": "Company name",
+          "description": "The name on the wall of the lobby and on the roof.",
           "minLength": 1,
-          "default": "public.ecr.aws/nginx/nginx-unprivileged"
+          "maxLength": 20,
+          "default": "Sunny Feet"
         },
-        "digest": {
+        "product": {
           "type": "string",
-          "description": "Image digest.",
-          "pattern": "^sha256:[a-f0-9]{64}$",
-          "default": "sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607"
+          "title": "Product",
+          "description": "What the web shop sells.",
+          "minLength": 1,
+          "maxLength": 30,
+          "default": "shoes"
         }
       }
+    },
+    "office": {
+      "type": "object",
+      "title": "Office",
+      "description": "How the building looks, and who is in it.",
+      "additionalProperties": false,
+      "properties": {
+        "time": {
+          "type": "string",
+          "title": "Time of day",
+          "description": "Evening or day.",
+          "enum": ["evening", "day"],
+          "default": "evening"
+        },
+        "pet": {
+          "type": "string",
+          "title": "Office pet",
+          "description": "Who follows you through the building.",
+          "enum": ["cat", "dog", "robot", "none"],
+          "default": "cat"
+        },
+        "pathColor": {
+          "type": "string",
+          "title": "Path color",
+          "description": "Color of the golden path, as #rrggbb.",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "default": "#ffb52e"
+        }
+      }
+    },
+    "finalMessage": {
+      "type": "string",
+      "title": "Message at the end",
+      "description": "What your platform team wants to tell people at the end, for example where to order their first real service.",
+      "maxLength": 200,
+      "default": ""
+    },
+    "global": {
+      "type": "object",
+      "title": "Global (should be hidden)",
+      "description": "Set by Krateo when it installs the chart. Leave it empty."
     }
   }
 }
