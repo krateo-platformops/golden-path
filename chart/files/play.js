@@ -58,7 +58,7 @@ function hud() {
   $('hud').hidden = !S.playing; S.trust = Math.max(0, Math.min(maxTrust(), S.trust));
   $('trust').textContent = `${S.trust}/${maxTrust()}`; $('trust-bar').style.width = `${S.trust / maxTrust() * 100}%`; $('trust-bar').style.background = S.trust < 5 ? 'var(--bad)' : 'var(--good)';
   $('level').textContent = S.level; $('path').textContent = L.of(S.done, 6);
-  $('trust-name').textContent = L.trust; $('level-name').textContent = L.level; $('path-name').textContent = L.path; $('sound').textContent = audio ? L.soundOn : L.soundOff;
+  $('trust-name').textContent = L.trust; $('level-name').textContent = L.level; $('path-name').textContent = L.path; $('sound').textContent = audio ? '\u266a \u2713' : '\u266a \u2717'; $('sound').title = L.sound[audio ? 1 : 0]; $('sound').setAttribute('aria-label', L.sound[audio ? 1 : 0]);
   const other = S.order.language === 'en' ? 'it' : 'en', b = $('language'); b.textContent = other.toUpperCase(); b.setAttribute('aria-label', TEXT[other].name); b.lang = other; b.disabled = busyNow; b.title = busyNow ? L.later : TEXT[other].name;
   paint();
 }

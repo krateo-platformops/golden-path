@@ -27,5 +27,6 @@ const RULES = {
   wrong(at) { const cost = RULES.costs.reduce((s, r, i) => s + r[at[i]], 0); return cost > RULES.budget ? 0 : at[0] < 1 ? 1 : at[1] < 1 ? 2 : at[2] < 1 ? 3 : -1; },
   /** The dragon breaks one thing on easy and two otherwise. Nobody can keep up by hand, and that is the point. */
   strikes: { easy: 1, normal: 2, hard: 2 },
-  grade: ({ breaks, lost }) => (breaks ? 0 : lost <= 14 ? 2 : 1),
+  // 2 is the best: no break, and little more trust lost than a careful player loses on that difficulty
+  grade: ({ breaks, lost, order }) => (breaks ? 0 : lost <= { easy: 11, normal: 18, hard: 34 }[order.difficulty] ? 2 : 1),
 };

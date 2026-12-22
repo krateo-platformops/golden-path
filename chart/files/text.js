@@ -4,7 +4,7 @@
 const TEXT = {
   en: {
     name: 'English', title: 'The Golden Path', worldLabel: 'The land of the golden path. Move with the arrow keys, talk with Enter, or use the Walk there button.',
-    trust: 'Trust', level: 'Level', path: 'Path', of: (a, b) => `${a} of ${b}`, soundOn: 'Sound: on', soundOff: 'Sound: off', strength: 'Strength', next: 'Continue', close: 'Close', later: 'You can switch the language between conversations.',
+    trust: 'Trust', level: 'Level', path: 'Path', of: (a, b) => `${a} of ${b}`, sound: ['Turn the sound on', 'Turn the sound off'], strength: 'Strength', next: 'Continue', close: 'Close', later: 'You can switch the language between conversations.',
     lead: 'Dana needs a web shop. The ticket office is serving number 37, and Dana has number 4,812. Carry the request to the cloud yourself, and leave a road behind you that everyone can use.',
     about: 'Krateo is an open source platform that builds such roads for real. In this game you walk one.',
     who: 'Who are you?', order: 'The order for this game', settings: 'Settings', change: 'To change it, edit the order in the portal or with kubectl. The game restarts with the new settings. Then connect again and reload this page.',
@@ -78,7 +78,7 @@ const TEXT = {
   },
   it: {
     name: 'Italiano', title: 'Il Sentiero d’Oro', worldLabel: 'La terra del sentiero d’oro. Muoviti con le frecce, parla con Invio, oppure usa il pulsante «Vai lì».',
-    trust: 'Fiducia', level: 'Livello', path: 'Sentiero', of: (a, b) => `${a} di ${b}`, soundOn: 'Audio: attivo', soundOff: 'Audio: spento', strength: 'Forza', next: 'Continua', close: 'Chiudi', later: 'Puoi cambiare lingua tra una conversazione e l’altra.',
+    trust: 'Fiducia', level: 'Livello', path: 'Sentiero', of: (a, b) => `${a} di ${b}`, sound: ['Attiva l’audio', 'Spegni l’audio'], strength: 'Forza', next: 'Continua', close: 'Chiudi', later: 'Puoi cambiare lingua tra una conversazione e l’altra.',
     lead: 'A Dana serve un negozio online. L’ufficio ticket sta servendo il numero 37, e Dana ha il 4.812. Porta tu la richiesta fino al cloud, e lascia dietro di te una strada che tutti possano usare.',
     about: 'Krateo è una piattaforma open source che costruisce strade così per davvero. In questo gioco ne percorri una.',
     who: 'Chi sei?', order: 'L’ordine di questo gioco', settings: 'Impostazioni', change: 'Per cambiarlo, modifica l’ordine nel portale o con kubectl. Il gioco si riavvia con le nuove impostazioni. Poi ricollegati e ricarica questa pagina.',
