@@ -1,6 +1,6 @@
 # An order for the game, once the golden-path CompositionDefinition reports Ready.
-# The API version follows the chart version: chart 1.1.0 serves v1-1-0, chart 1.1.1 serves v1-1-1.
-apiVersion: composition.krateo.io/v1-1-0
+# The API version follows the chart version: chart 1.2.0 serves v1-2-0, chart 1.2.1 serves v1-2-1.
+apiVersion: composition.krateo.io/v1-2-0
 kind: GoldenPath
 metadata:
   name: my-game

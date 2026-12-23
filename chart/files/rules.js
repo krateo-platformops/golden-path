@@ -4,8 +4,6 @@
 // tests/rules.mjs solves the puzzles, so that a change here can't quietly make them trivial or impossible.
 const RULES = {
   days: { easy: 30, normal: 20, hard: 14 },
-  start: (role, difficulty) => RULES.days[difficulty] + (role === 'developer' ? 4 : 0),
-  helpdesk: 42, // what the ticket would still take
   note: 1, // a field note saves a day
   mistake: { easy: 1, normal: 2, hard: 2 },
 
@@ -13,7 +11,7 @@ const RULES = {
   // `fix` repairs everything for now and costs a day. `write` puts one part into the blueprint: it's repaired for good.
   server: {
     parts: 5, limit: 3, fix: 1, crash: { easy: 3, normal: 4, hard: 6 }, plan: { easy: [1], normal: [2, 1], hard: [2, 1] },
-    begin: (role) => ({ broken: [0, 1], safe: role === 'engineer' ? [4] : [], turn: 0 }),
+    begin: () => ({ broken: [0, 1], safe: [4], turn: 0 }), // somebody has already written down the backup
     /** What breaks at the end of turn `turn`, if the parts in `safe` and `broken` are as given. */
     next({ broken, safe, turn }, difficulty) { const plan = RULES.server.plan[difficulty], n = plan[turn % plan.length], open = [2, 3, 0, 4, 1].map((i) => (i + turn * 2) % 5).filter((i) => !safe.includes(i) && !broken.includes(i)); return open.slice(0, n); },
     turn(s, move, difficulty) {
