@@ -10,7 +10,7 @@ The game takes about 10 minutes, in English or Italian, with keyboard, mouse or 
 
 ## Values
 
-Every value is a field in the order form, and all of them have a default.
+Every value is a field in the order form, and all of them have a default. The first screen of the game shows them. They can't be changed there, only in the order.
 
 | Value | Default | What it does |
 |---|---|---|
@@ -39,18 +39,18 @@ metadata:
 spec:
   chart:
     url: oci://ghcr.io/krateo-platformops/charts/golden-path
-    version: 1.1.0
+    version: 1.2.0
 ```
 
 When it is `Ready`, order the game in the portal, or with [examples/golden-path.yaml](examples/golden-path.yaml). The first screen then shows the order as it is in the cluster.
 
-Use the newest version from [Releases](https://github.com/krateo-platformops/golden-path/tags). The API version follows it: chart 1.1.1 serves `composition.krateo.io/v1-1-1`.
+Use the newest version from [Releases](https://github.com/krateo-platformops/golden-path/tags). The API version follows it: chart 1.2.1 serves `composition.krateo.io/v1-2-1`.
 
 ## Use it with Helm
 
 ```sh
 helm install my-game oci://ghcr.io/krateo-platformops/charts/golden-path \
-  --version 1.1.0 --namespace golden-path --create-namespace --set difficulty=hard
+  --version 1.2.0 --namespace golden-path --create-namespace --set difficulty=hard
 kubectl port-forward --namespace golden-path service/my-game 8080:80
 ```
 
@@ -58,7 +58,7 @@ Then open http://localhost:8080. The connection ends when the pod is replaced, f
 
 ## Change the game
 
-Everything is in [chart/files](chart/files), and there is no build step. To try a change, open `index.html` in a browser: without an order, the first screen lets you choose the settings.
+Everything is in [chart/files](chart/files), and there is no build step. To try a change, open `index.html` in a browser. It then uses the defaults of the chart. To try other values, put a `config.js` with `window.GOLDEN_PATH = {...}` beside it, as in [configmap.yaml](chart/templates/configmap.yaml).
 
 | File | What it holds |
 |---|---|
@@ -79,7 +79,7 @@ tests/cluster.sh /tmp/pictures
 
 ## Release
 
-Push a tag such as `1.1.1`. The `release-oci` workflow runs all tests, sets that version in the chart and in [compositiondefinition.yaml](compositiondefinition.yaml), and publishes the chart to `oci://ghcr.io/krateo-platformops/charts/golden-path`. A published version can't be changed: fix forward with a new tag.
+Push a tag such as `1.2.1`. The `release-oci` workflow runs all tests, sets that version in the chart and in [compositiondefinition.yaml](compositiondefinition.yaml), and publishes the chart to `oci://ghcr.io/krateo-platformops/charts/golden-path`. A published version can't be changed: fix forward with a new tag.
 
 ## License
 

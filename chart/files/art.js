@@ -162,7 +162,7 @@ function floor(f, t) {
   if (S.done > 5 && floorOf(SCREEN[0]) === f) stand(dx(SCREEN[0]), SCREEN[1], (a, b) => stand1(wx, a, b, U * 1.05, t, T_));
   if (floorOf(hero.x) === f && !(ride && ride.t > .12)) {
     if (PETS[S.order.pet]) { const x = dx(pet.fx), y = pet.fy; if (Math.hypot(pet.fx - hero.fx, pet.fy - hero.fy) > .35) stand(x, y, (a, b) => { wx.save(); wx.translate(a, b); wx.scale(U * .95 * (pet.face === 'left' || pet.face === 'down' ? -1 : 1), U * .95); PETS[S.order.pet](wx, T_, t, pet.moving ? t / 60 : 0); wx.restore(); }); }
-    stand(dx(hero.fx), hero.fy, (a, b) => { glow(wx, a, b - U * .7, U * 2.4, '#fff0d0', .2 * (1.35 - lit)); person(wx, a, b, U * 1.06, LOOKS[S.role], { face: hero.face, stride: hero.walk.length ? hero.stride : 0, scroll: S.met || S.done ? S.order.color : null }); });
+    stand(dx(hero.fx), hero.fy, (a, b) => { glow(wx, a, b - U * .7, U * 2.4, '#fff0d0', .2 * (1.35 - lit)); person(wx, a, b, U * 1.06, LOOKS.hero, { face: hero.face, stride: hero.walk.length ? hero.stride : 0, scroll: S.met || S.done ? S.order.color : null }); });
   }
   order(things).forEach((o) => o.draw()); lit = 1;
 }
@@ -173,7 +173,7 @@ function building(t) {
   const w = screen.w, h = screen.h, k = ride.t, fade = Math.min(1, Math.min(k, 1 - k) * 7), bw = Math.min(w * .78, 560), fh = Math.min(h * .115, 86), x = (w - bw) / 2, y0 = h * .52 + fh * 3, at = ride.from + (ride.to - ride.from) * Math.max(0, Math.min(1, (k - .22) / .5)) ** 1;
   wx.save(); wx.globalAlpha = fade; sky(wx, w, h, t);
   for (let f = 0; f < 6; f++) { const y = y0 - (f + 1) * fh, on = S.done > f, c = on ? mix('#fff0cf', S.order.color, .25) : '#2c2148'; round(wx, x, y, bw, fh - 5, 4, isDay() ? '#dfe6f2' : '#1b1230'); for (let i = 0; i < 9; i++) { const a = x + bw * (.03 + i * .1 + (i > 6 ? .075 : 0)); if (i > 7) continue; round(wx, a, y + fh * .2, bw * .075, fh * .5, 3, c); if (on) glow(wx, a + bw * .037, y + fh * .45, bw * .07, S.order.color, .25); } wx.fillStyle = on ? pale(S.order.color, .3) : '#a99fc2'; wx.font = `700 ${Math.max(11, fh * .17)}px 'JetBrains Mono', monospace`; wx.textBaseline = 'middle'; wx.fillStyle = isDay() ? '#241c33' : wx.fillStyle; wx.fillText(L.floors[f], x + bw * .03, y + fh * .83); }
-  const sx = x + bw * .725; round(wx, sx, y0 - fh * 6 - 6, bw * .085, fh * 6 + 4, 5, '#0e0a18'); const y = y0 - (at + 1) * fh; glow(wx, sx + bw * .042, y + fh * .45, fh, '#fff0cf', .6); round(wx, sx + 3, y + 3, bw * .085 - 6, fh - 11, 4, '#fff1cf'); person(wx, sx + bw * .042, y + fh - 9, (fh - 14) / 1.75, LOOKS[S.role], { face: 'right', scroll: S.order.color });
+  const sx = x + bw * .725; round(wx, sx, y0 - fh * 6 - 6, bw * .085, fh * 6 + 4, 5, '#0e0a18'); const y = y0 - (at + 1) * fh; glow(wx, sx + bw * .042, y + fh * .45, fh, '#fff0cf', .6); round(wx, sx + 3, y + 3, bw * .085 - 6, fh - 11, 4, '#fff1cf'); person(wx, sx + bw * .042, y + fh - 9, (fh - 14) / 1.75, LOOKS.hero, { face: 'right', scroll: S.order.color });
   wx.fillStyle = isDay() ? '#241c33' : '#ffffff'; wx.font = `700 ${Math.max(15, fh * .3)}px 'JetBrains Mono', monospace`; wx.textAlign = 'center'; wx.fillText(S.order.company, w / 2, y0 - fh * 6 - fh * .35); wx.restore();
 }
 function draw(t) {

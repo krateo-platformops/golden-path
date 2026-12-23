@@ -1,11 +1,6 @@
 'use strict';
 // ---------------------------------------------------------------- the game
-const LOOKS = {
-  engineer: { coat: '#9e00ff', hair: '#2b1b12', skin: '#d9a07a' },
-  developer: { coat: '#1f9e8a', hair: '#1c1626', skin: '#8d5a3b' },
-  operator: { coat: '#d9541e', hair: '#c2622d', skin: '#f0c3a0' },
-};
-Object.defineProperty(LOOKS, 'guest', { value: { coat: '#5b6bd6', hair: '#1c1626', skin: '#c98d66' } }); // Ines, beside you at the access review
+const LOOKS = { hero: { coat: '#9e00ff', hair: '#2b1b12', skin: '#d9a07a' }, guest: { coat: '#5b6bd6', hair: '#1c1626', skin: '#c98d66' } }; // you, and Ines beside you at the access review
 // config.js holds the values of the chart. Only when Krateo installed the game are they an order, with a resource that can be changed.
 const CONFIG = window.GOLDEN_PATH ?? null, ORDER = CONFIG?.composition ? CONFIG : null, LOGO = '<img src="logo.svg" alt="Krateo PlatformOps">';
 const one = (list, v, other) => (list.includes(v) ? v : other), whole = (v, low, high, other) => (Number.isInteger(v) && v >= low && v <= high ? v : other);
@@ -16,7 +11,7 @@ const DEFAULTS = {
   language: one(LANGUAGES, CONFIG?.language, browser), team: line1(CONFIG?.team, 24, 'Team Aurora'), company: line1(CONFIG?.company, 20, 'Sunny Feet'), product: line1(CONFIG?.product, 30, 'shoes'), message: line1(CONFIG?.finalMessage, 200, ''),
   difficulty: one(Object.keys(RULES.days), CONFIG?.difficulty, 'normal'), time: one(TIMES, CONFIG?.time, 'evening'), pet: one(COMPANIONS, CONFIG?.pet, 'cat'), color: isColor(CONFIG?.pathColor) ? CONFIG.pathColor : '#ffb52e',
 };
-const FRESH = { playing: false, asked: CONFIG?.language ?? null, order: DEFAULTS, role: 'engineer', done: 0, met: false, days: 20, first: 20, floor: 20, again: 0, judged: 0, found: [], cloud: 0, played: 0 };
+const FRESH = { playing: false, asked: CONFIG?.language ?? null, order: DEFAULTS, done: 0, met: false, days: 20, first: 20, floor: 20, again: 0, judged: 0, found: [], cloud: 0, played: 0 };
 let S = structuredClone(FRESH), L = TEXT[S.order.language], busyNow = false;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const team = () => esc(S.order.team.trim() || 'Team Aurora'), product = () => esc(S.order.product === 'shoes' ? L.shoes : S.order.product);
@@ -26,11 +21,10 @@ const SAVE = `golden-path-3${CONFIG ? `/${CONFIG.namespace}/${CONFIG.name}` : ''
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* a private window doesn't remember */ } };
 function clean(raw) {
   if (!raw || typeof raw !== 'object') return null; const o = raw.order ?? {};
-  const s = { ...structuredClone(FRESH), playing: raw.playing === true, met: raw.met === true, role: one(Object.keys(LOOKS), raw.role, 'engineer'), done: whole(raw.done, 0, 6, 0), again: whole(raw.again, 0, 999, 0), judged: whole(raw.judged, 0, 3, 0), cloud: whole(raw.cloud, 0, 2, 0), played: raw.played > 0 && raw.played < 1e9 ? raw.played : 0, found: Array.isArray(raw.found) ? CHESTS.map((c) => c.id).filter((id) => raw.found.includes(id)) : [] };
+  const s = { ...structuredClone(FRESH), playing: raw.playing === true, met: raw.met === true, done: whole(raw.done, 0, 6, 0), again: whole(raw.again, 0, 999, 0), judged: whole(raw.judged, 0, 3, 0), cloud: whole(raw.cloud, 0, 2, 0), played: raw.played > 0 && raw.played < 1e9 ? raw.played : 0, found: Array.isArray(raw.found) ? CHESTS.map((c) => c.id).filter((id) => raw.found.includes(id)) : [] };
   s.first = whole(raw.first, 5, 40, 20); s.days = whole(raw.days, 1, 60, s.first); s.floor = whole(raw.floor, 1, 60, s.days);
-  // The order wins over what the browser remembers. The player's own choice of language lasts until the ordered one changes.
+  // The values come from the blueprint's order, never from the browser. Only the player's own choice of language stays, until the ordered one changes.
   if (raw.asked === FRESH.asked) s.order.language = one(LANGUAGES, o.language, DEFAULTS.language);
-  if (!ORDER && raw.asked === FRESH.asked) Object.assign(s.order, { team: line1(o.team, 24, DEFAULTS.team), company: line1(o.company, 20, DEFAULTS.company), product: line1(o.product, 30, DEFAULTS.product), difficulty: one(Object.keys(RULES.days), o.difficulty, DEFAULTS.difficulty), time: one(TIMES, o.time, DEFAULTS.time), pet: one(COMPANIONS, o.pet, DEFAULTS.pet), color: isColor(o.color) ? o.color : DEFAULTS.color });
   return s;
 }
 const load = () => { try { return clean(JSON.parse(localStorage.getItem(SAVE))); } catch { return null; } };
@@ -56,8 +50,11 @@ document.addEventListener('visibilitychange', () => { if (audio) document.hidden
 // ---- the console
 const panel = $('console'), sheet = $('sheet');
 function language(k) { S.order.language = k; L = TEXT[k]; document.documentElement.lang = k; document.title = L.title; world.setAttribute('aria-label', L.worldLabel); }
-/** The path keeps its exact color. Buttons and names use a lighter one if that color can't be read on the panel. */
-function paint() { let c = S.order.color; for (let i = 0; i < 20 && contrast(c, '#1c1626') < 5; i++) c = pale(c, .12); document.documentElement.style.setProperty('--path', S.order.color); document.documentElement.style.setProperty('--gold', c); }
+/** The path keeps its exact color. Buttons and titles use a lighter one if that color can't be read on the panel, and the usual gold if nothing but grey would be left. */
+function paint() {
+  const vivid = (h) => { const v = parts(h), m = Math.max(...v); return m ? (m - Math.min(...v)) / m : 0; }; let c = S.order.color; for (let i = 0; i < 20 && contrast(c, '#1c1626') < 5; i++) c = pale(c, .12); if (vivid(c) < .3) c = '#ffb52e';
+  document.documentElement.style.setProperty('--path', S.order.color); document.documentElement.style.setProperty('--gold', c);
+}
 function hud() {
   $('hud').hidden = !S.playing; S.days = Math.max(0, S.days);
   $('days').textContent = S.days; $('days-bar').style.width = `${Math.min(1, S.days / S.first) * 100}%`; $('days-bar').style.background = S.days < 6 ? 'var(--bad)' : 'var(--good)';
@@ -127,11 +124,11 @@ async function finish() {
 // ---- the old server and the access review
 /** Five parts, and every turn some fail. Repair everything for a day, or put one part into the blueprint for good. */
 async function server() {
-  const M = L.server, R = RULES.server, level = S.order.difficulty, plan = R.plan[level]; let s = R.begin(S.role), log = M.hello, shock = -999; floats = [];
-  arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a); big(c, 52, 90, LOOKS[S.role], a); SCENES.server(c, 186 + (t - shock < 700 && !calm ? Math.sin(t / 14) * 3 : 0), 92, a); for (let i = 0; i < R.parts; i++) lamp(c, 84 + i * 13, 26, s.safe.includes(i) ? 2 : s.broken.includes(i) ? 0 : 1); drawFloats(c, t); };
+  const M = L.server, R = RULES.server, level = S.order.difficulty, plan = R.plan[level]; let s = R.begin(), log = M.hello, shock = -999; floats = [];
+  arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a); big(c, 52, 90, LOOKS.hero, a); SCENES.server(c, 186 + (t - shock < 700 && !calm ? Math.sin(t / 14) * 3 : 0), 92, a); for (let i = 0; i < R.parts; i++) lamp(c, 84 + i * 13, 26, s.safe.includes(i) ? 2 : s.broken.includes(i) ? 0 : 1); drawFloats(c, t); };
   while (!s.won) {
     const row = (name, i) => { const safe = s.safe.includes(i), broken = s.broken.includes(i); return `<div class="part ${safe ? 'safe' : broken ? 'off' : 'on'}"><b>${name}</b><span>${safe ? `\u2605 ${M.safe}` : broken ? `\u2717 ${M.broken}` : `\u2713 ${M.works}`}</span>${safe ? '' : `<button type="button" data-pick="${i}" aria-label="${name}: ${M.write}">${M.write}</button>`}</div>`; };
-    const move = await show(`${stageHtml(M.label)}${face(M.name)}${goalLine(M.goal(s.safe.length, R.parts))}${words(`${log}<p class="next">${M.soon(plan[s.turn % plan.length])}${S.role === 'operator' ? ` ${M.then(plan[(s.turn + 1) % plan.length])}` : ''} ${M.limit(R.limit, R.crash[level])}</p>`)}<div class="parts">${M.parts.map(row).join('')}</div><div class="choices" data-server="${plan[s.turn % plan.length]}"><button type="button" data-pick="fix">${M.fix}<br><span class="hint">${M.fixHint}</span></button></div>`, { focus: '#say' });
+    const move = await show(`${stageHtml(M.label)}${face(M.name)}${goalLine(M.goal(s.safe.length, R.parts))}${words(`${log}<p class="next">${M.soon(plan[s.turn % plan.length])} ${M.limit(R.limit, R.crash[level])}</p>`)}<div class="parts">${M.parts.map(row).join('')}</div><div class="choices" data-server="${plan[s.turn % plan.length]}"><button type="button" data-pick="fix">${M.fix}<br><span class="hint">${M.fixHint}</span></button></div>`, { focus: '#say' });
     s = R.turn(s, move === 'fix' ? 'fix' : Number(move), level); log = move === 'fix' ? M.fixed : M.wrote(M.parts[move]);
     if (s.crashed) { shock = performance.now(); log += ` ${M.crashed}`; } if (s.cost) { log += ` ${hurt(s.cost)}`; pop(`-${s.cost}`, 74, 38, '#f98a8a'); }
   }
@@ -140,7 +137,7 @@ async function server() {
 /** Three systems, three accounts each: one of them has no business there any more. */
 async function ghost() {
   const M = L.ghost, all = M.rounds.length; let n = 0, log = M.hello; floats = [];
-  arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a); big(c, 42, 91, LOOKS.guest, a); big(c, 74, 91, LOOKS[S.role], a); SCENES.accounts(c, 164, 92, n, a); drawFloats(c, t); };
+  arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a); big(c, 42, 91, LOOKS.guest, a); big(c, 74, 91, LOOKS.hero, a); SCENES.accounts(c, 164, 92, n, a); drawFloats(c, t); };
   while (n < all) {
     const [door, keys, why] = M.rounds[n], order = shuffle([0, 1, 2]);
     for (;;) {
@@ -197,7 +194,7 @@ const STOPS = [
   async (p) => {
     const M = L.harbor; S.cloud = await say(p, M.hello(team()), M.options); await say(p, M.same(L.clouds[S.cloud]));
     await show(`${face(L.people.dana[0], M.sentBy.split(', ').slice(1).join(', '))}${words(`${M.sent}<pre class="sent"><i>kind:</i> ShopApplication\n<i>metadata:</i>\n  name: shop\n<i>spec:</i>\n  version: 1.0.0\n  size: medium</pre>${M.running}`)}${pick([M.live])}`);
-    arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (c) { stage(c, a, true); big(c, 32, 94, LOOKS[S.role], a); phone(c, 128, 90, a); } };
+    arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (c) { stage(c, a, true); big(c, 32, 94, LOOKS.hero, a); phone(c, 128, 90, a); } };
     await show(`${stageHtml(L.dragon.label)}${words(M.dragon)}${pick([M.defend])}`); await dragon(); await say(p, M.monday, [M.home]);
   },
 ];
@@ -209,7 +206,7 @@ async function dragon() {
   const M = L.dragon, broken = new Set(), n = RULES.strikes[S.order.difficulty]; let shield = -1, round = 0, repaired = 0, changed = 0, tries = 2, helper = false, log = M.intro; floats = [];
   const targets = (r) => [r % 3, (r + 1) % 3].slice(0, n);
   const strike = () => { for (const i of targets(round)) if (i !== shield && !broken.has(i)) { broken.add(i); if (round) changed++; } shield = -1; round++; };
-  const night = (clock) => (t, a) => { const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a, true); big(c, 30, 94, LOOKS[S.role], a); SCENES.laptop(c, 154, 88, { clock, names: M.things.map(([n]) => n), broken, on: helper }, a); drawFloats(c, t); };
+  const night = (clock) => (t, a) => { const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a, true); big(c, 30, 94, LOOKS.hero, a); SCENES.laptop(c, 154, 88, { clock, names: M.things.map(([n]) => n), broken, on: helper }, a); drawFloats(c, t); };
   arena = night(M.clock[0]);
   strike();
   while (tries > 0) {
@@ -235,27 +232,27 @@ function enter() {
 }
 /** The order as it is in the cluster, in YAML that can be copied. */
 const yaml = (v) => esc(JSON.stringify(v ?? ''));
-const receipt = () => `<pre><code>kind: GoldenPath</code>\n<i>metadata:</i>\n  name: ${esc(ORDER.composition)}\n  namespace: ${esc(ORDER.namespace)}\n<i>spec:</i>\n  language: ${esc(ORDER.language)}\n  team: ${yaml(ORDER.team)}\n  difficulty: ${esc(ORDER.difficulty)}\n  company:\n    name: ${yaml(ORDER.company)}\n    product: ${yaml(ORDER.product)}\n  office:\n    time: ${esc(ORDER.time)}\n    pet: ${esc(ORDER.pet)}\n    pathColor: ${yaml(ORDER.pathColor)}<span class="swatch"></span>${ORDER.finalMessage ? `\n  finalMessage: ${yaml(ORDER.finalMessage)}` : ''}</pre><p class="hint">${L.change}</p>`;
+const receipt = () => `<details><summary>YAML <span class="hint">${L.orderSource}</span></summary><pre>kind: GoldenPath\n<i>metadata:</i>\n  name: ${esc(ORDER.composition)}\n  namespace: ${esc(ORDER.namespace)}\n<i>spec:</i>\n  language: ${esc(ORDER.language)}\n  team: ${yaml(ORDER.team)}\n  difficulty: ${esc(ORDER.difficulty)}\n  company:\n    name: ${yaml(ORDER.company)}\n    product: ${yaml(ORDER.product)}\n  office:\n    time: ${esc(ORDER.time)}\n    pet: ${esc(ORDER.pet)}\n    pathColor: ${yaml(ORDER.pathColor)}${ORDER.finalMessage ? `\n  finalMessage: ${yaml(ORDER.finalMessage)}` : ''}</pre></details>`;
+/** The first screen: what this is on the left, what was ordered on the right. Nothing can be changed here: the values belong to the order. */
 function title() {
-  const old = load(), going = old?.playing ? old : null; if (going) S.role = going.role; arena = null; busyNow = false; hud(); panel.hidden = true; cover(true); const O = S.order;
-  const options = (list, now) => list.map(([k, n]) => `<option value="${k}"${k === now ? ' selected' : ''}>${n}</option>`).join('');
-  const field = (id, name, input) => `<div><label for="${id}">${name}</label>${input}</div>`;
-  sheet.innerHTML = `<div class="card">${LOGO}<div><h1 id="top" tabindex="-1">${L.title}</h1><p class="lead">${L.lead(esc(O.company))}</p></div>
-  <figure class="story"><figcaption>${L.storyBy}</figcaption>${L.story}</figure>
-  <ol class="how" id="how">${L.how(RULES.start(S.role, O.difficulty), RULES.helpdesk).map((t) => `<li>${t}</li>`).join('')}</ol>
-  <div class="choices">${going ? `<button type="button" class="go" id="resume">${going.done > 5 ? L.finished : L.resume(L.of(going.done, 6))}</button>` : ''}<button type="button"${going ? '' : ' class="go"'} id="start">${going ? L.restart : L.start}</button><button type="button" id="switch" lang="${O.language === 'en' ? 'it' : 'en'}">${TEXT[O.language === 'en' ? 'it' : 'en'].name}</button><p class="hint aside">${L.length}</p></div><p class="hint">${L.about}</p>
-  <div class="two"><section><h2>${L.who}</h2><div class="classes">${Object.entries(L.roles).map(([k, [n, d]]) => `<button type="button" data-role="${k}" aria-pressed="${S.role === k}">${n}<small>${d}</small></button>`).join('')}</div></section>
-  <section><h2>${ORDER ? L.order : L.settings}</h2><div class="order">${ORDER ? receipt() : `${field('team', 'team', `<input id="team" maxlength="24" value="${esc(O.team)}">`)}${field('difficulty', 'difficulty', `<select id="difficulty">${options(Object.entries(L.difficulties), O.difficulty)}</select>`)}${field('company', 'company.name', `<input id="company" maxlength="20" value="${esc(O.company)}">`)}${field('product', 'company.product', `<input id="product" maxlength="30" value="${esc(O.product)}">`)}${field('time', 'office.time', `<select id="time">${options(TIMES.map((k) => [k, k]), O.time)}</select>`)}${field('pet', 'office.pet', `<select id="pet">${options(COMPANIONS.map((k) => [k, k]), O.pet)}</select>`)}${field('color', 'office.pathColor', `<input id="color" type="color" value="${O.color}">`)}`}</div></section></div></div>`;
+  const old = load(), going = old?.playing ? old : null; arena = null; busyNow = false; hud(); panel.hidden = true; cover(true); const O = S.order, other = O.language === 'en' ? 'it' : 'en', days = RULES.days[O.difficulty];
+  const rows = { company: esc(O.company), product: product(), team: team(), difficulty: L.within(L.difficulties[O.difficulty], days), time: L.times[O.time], pet: L.pets[O.pet], color: `<span class="swatch"></span> ${O.color}` };
+  sheet.innerHTML = `<div class="card first"><header>${LOGO}<button type="button" id="switch" lang="${other}">${TEXT[other].name}</button></header>
+  <section class="about"><p class="kind">${L.kind}</p><h1 id="top" tabindex="-1">${L.title}</h1><p class="lead">${L.lead(esc(O.company))}</p><figure class="story"><figcaption>${L.storyBy}</figcaption>${L.story}</figure><p class="aim" id="aim">${L.aim(days)}</p>
+  <div class="choices">${going ? `<button type="button" class="go" id="resume">${going.done > 5 ? L.finished : L.resume(L.of(going.done, 6))}</button>` : ''}<button type="button"${going ? '' : ' class="go"'} id="start" aria-describedby="aim">${going ? L.restart : L.start}</button><p class="hint aside">${L.length}</p></div></section>
+  <aside class="order"><h2>${ORDER ? L.order : L.orderPlain}</h2><p class="hint">${ORDER ? L.orderInfo(esc(ORDER.composition), esc(ORDER.namespace)) : L.orderPlainInfo}</p><dl>${Object.entries(rows).map(([k, v]) => `<div><dt>${L.fields[k]}</dt><dd>${v}</dd></div>`).join('')}</dl>${ORDER ? `<p class="hint">${L.orderChange}</p>${receipt()}` : ''}</aside>
+  <p class="hint foot">${L.about}</p></div>`;
   sheet.scrollTop = 0; $(going ? 'resume' : 'start').focus({ preventScroll: true });
   sheet.onclick = (e) => {
-    const r = e.target.closest('[data-role]'), id = e.target.id; if (r) { S.role = r.dataset.role; sheet.querySelectorAll('[data-role]').forEach((b) => b.setAttribute('aria-pressed', b === r)); how(); }
-    if (id === 'switch') { language(O.language === 'en' ? 'it' : 'en'); title(); $('switch').focus(); }
-    if (id === 'start') { S = { ...structuredClone(FRESH), order: S.order, role: S.role }; S.days = S.first = S.floor = RULES.start(S.role, S.order.difficulty); beep(...WIN); enter(); }
+    const b = e.target.closest('button'), id = b?.id;
+    if (id === 'switch') { language(other); title(); $('switch').focus(); }
+    if (id === 'start') {
+      if (going && going.done < 6 && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = L.sure; b.classList.add('warn'); return; } // one more press, so that nobody loses a game by accident
+      S = { ...structuredClone(FRESH), order: S.order }; S.days = S.first = S.floor = days; beep(...WIN); enter();
+    }
     if (id === 'resume') { S = { ...going, order: S.order }; enter(); if (S.done > 5) ending(); }
   };
-  sheet.oninput = (e) => { if (e.target.id in S.order) { S.order[e.target.id] = e.target.value.trim() || DEFAULTS[e.target.id]; hud(); how(); } };
 }
-const how = () => { $('how').innerHTML = L.how(RULES.start(S.role, S.order.difficulty), RULES.helpdesk).map((t) => `<li>${t}</li>`).join(''); };
 function ending() {
   const M = L.end; busyNow = true; save(); hud(); panel.hidden = true; cover(true);
   sheet.innerHTML = `<div class="card">${LOGO}<div><h1 id="top" tabindex="-1">${M.title}</h1><p class="lead">${M.lead(team(), product(), L.onCloud[S.cloud], S.days)}</p></div>
@@ -263,7 +260,7 @@ function ending() {
   ${S.order.message ? `<div class="note"><b>${M.message}</b><br>${esc(S.order.message)}</div>` : ''}<section><h2>${M.change}</h2><div class="scroll"><table><tr>${M.then.map((h) => `<th>${h}</th>`).join('')}</tr>${M.compare.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div></section><section><h2>${M.table}</h2><div class="scroll"><table><tr>${M.head.map((h) => `<th>${h}</th>`).join('')}</tr>${M.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div></section>
   <div class="note">${ORDER ? `${M.here}<div class="command"><code>kubectl delete deployment ${esc(ORDER.deployment)} --namespace ${esc(ORDER.namespace)}</code></div>` : M.real}</div><div class="choices"><button type="button" class="go" id="roam">${M.roam}</button><button type="button" id="again">${M.again}</button></div></div>`;
   sheet.scrollTop = 0; $('top').focus({ preventScroll: true });
-  sheet.onclick = (e) => { if (e.target.id === 'roam') { cover(false); quest(); } if (e.target.id === 'again') { S = { ...structuredClone(FRESH), order: S.order, role: S.role }; halt(); save(); title(); } };
+  sheet.onclick = (e) => { if (e.target.id === 'roam') { cover(false); quest(); } if (e.target.id === 'again') { S = { ...structuredClone(FRESH), order: S.order }; halt(); save(); title(); } };
 }
 
 // ---- input: keys by their place on the keyboard, so that every layout works
@@ -282,4 +279,4 @@ $('sound').onclick = () => { if (audio) { clearInterval(tune); audio.close(); au
 $('language').onclick = () => { if (busyNow) return; language(S.order.language === 'en' ? 'it' : 'en'); quest(); };
 addEventListener('resize', resize);
 
-resize(); { const old = load(); if (old) { S.order = old.order; S.role = old.role; } language(S.order.language); } title(); requestAnimationFrame(draw);
+resize(); { const old = load(); if (old) S.order = old.order; language(S.order.language); } title(); requestAnimationFrame(draw);
