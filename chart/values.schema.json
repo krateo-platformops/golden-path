@@ -14,7 +14,7 @@
     "team": {
       "type": "string",
       "title": "Team",
-      "description": "The team that needs a web shop.",
+      "description": "The team whose application goes into production.",
       "minLength": 1,
       "maxLength": 24,
       "default": "Team Aurora"
@@ -22,7 +22,7 @@
     "difficulty": {
       "type": "string",
       "title": "Difficulty",
-      "description": "How much time there is before the holidays: 30, 20 or 14 days.",
+      "description": "How much time there is before the change freeze: 30, 20 or 14 days.",
       "enum": ["easy", "normal", "hard"],
       "default": "normal"
     },
@@ -35,7 +35,7 @@
         "name": {
           "type": "string",
           "title": "Company name",
-          "description": "The name on the wall of the lobby and on the roof.",
+          "description": "The name on the wall of the first floor and on the building.",
           "minLength": 1,
           "maxLength": 20,
           "default": "Sunny Feet"
@@ -43,7 +43,7 @@
         "product": {
           "type": "string",
           "title": "Product",
-          "description": "What the web shop sells.",
+          "description": "What the online shop sells.",
           "minLength": 1,
           "maxLength": 30,
           "default": "shoes"

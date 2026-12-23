@@ -1,11 +1,11 @@
 'use strict';
 // ---------------------------------------------------------------- the numbers of the game, without any drawing or text
-// The goal: open the shop before the holidays. The only resource is time: every mistake costs days.
+// The goal: ship the shop before the change freeze. The only resource is time: every mistake costs days.
 // tests/rules.mjs solves the puzzles, so that a change here can't quietly make them trivial or impossible.
 const RULES = {
   days: { easy: 30, normal: 20, hard: 14 },
   start: (role, difficulty) => RULES.days[difficulty] + (role === 'developer' ? 4 : 0),
-  helpdesk: 42, // what the ticket would take
+  helpdesk: 42, // what the ticket would still take
   note: 1, // a field note saves a day
   mistake: { easy: 1, normal: 2, hard: 2 },
 
@@ -24,11 +24,11 @@ const RULES = {
     },
   },
 
-  // The treasury: what each choice costs, and what the shop needs. Two orders are right.
-  costs: [[15, 35, 90], [20, 40, 85], [0, 15, 25]], budget: 100,
+  // Finance: what each choice costs in euros a month, and what the shop needs. Two orders are right.
+  costs: [[150, 350, 900], [200, 400, 850], [0, 150, 250]], budget: 1000,
   wrong(at) { const cost = RULES.costs.reduce((s, r, i) => s + r[at[i]], 0); return cost > RULES.budget ? 0 : at[0] < 1 ? 1 : at[1] < 1 ? 2 : at[2] < 1 ? 3 : -1; },
 
-  /** The dragon breaks one thing on easy and two otherwise. Nobody can keep up by hand, and that is the point. */
+  /** At night, one thing changes at a time on easy, and two otherwise. Nobody can keep up by hand, and that is the point. */
   strikes: { easy: 1, normal: 2, hard: 2 },
   /** 2 is the best: at least two thirds of the days are left, and no floor had to be repeated. */
   grade: ({ days, first, again }) => (again ? 0 : days >= first * .6 ? 2 : 1),

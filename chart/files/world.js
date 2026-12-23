@@ -40,7 +40,7 @@ const PEOPLE = [
   on(4, 7, 10, { id: 'mate4', coat: '#8a5bb0', hair: '#2a1a12', skin: '#d9a07a' }),
 ];
 const CHESTS = [on(1, 17, 12, { id: 'c1' }), on(3, 5, 6, { id: 'c2' }), on(5, 16, 5, { id: 'c3' })];
-const GOLEM = [12 + 5 * FW, 11]; // where the Controller stands once it has joined
+const SCREEN = [12 + 5 * FW, 11]; // where the controller's screen stands once the shop is live
 
 // Furniture: kind, floor, x, y, width, height. Everything here blocks the way.
 const FURNITURE = [
@@ -49,12 +49,12 @@ const FURNITURE = [
   ['lockers', 2, 7, 3, 5, 1], ['gate', 2, 17, 9, 1, 1], ['gate', 2, 17, 11, 1, 1], ['desk', 2, 13, 5, 3, 1], ['desk', 2, 2, 12, 3, 1], ['oldDesk', 2, 11, 12, 3, 1], ['camera', 2, 14, 1, 1, 1], ['plant', 2, 22, 5, 1, 1], ['desk', 2, 7, 6, 2, 1], ['plant', 2, 1, 10, 1, 1],
   ['files', 3, 6, 3, 6, 1], ['desk', 3, 15, 12, 3, 1], ['desk', 3, 9, 12, 3, 1], ['stamps', 3, 9, 8, 2, 1], ['board', 3, 14, 1, 4, 1], ['plant', 3, 22, 9, 1, 1], ['desk', 3, 15, 8, 3, 1], ['desk', 3, 7, 6, 3, 1], ['plant', 3, 1, 13, 1, 1],
   ['chart', 4, 7, 1, 6, 1], ['safe', 4, 16, 3, 2, 2], ['desk', 4, 5, 4, 3, 1], ['desk', 4, 9, 11, 3, 1], ['desk', 4, 4, 12, 3, 1], ['desk', 4, 14, 12, 4, 1], ['plant', 4, 22, 12, 1, 1], ['plant', 4, 1, 5, 1, 1], ['desk', 4, 14, 5, 1, 1],
-  ['pad', 5, 1, 3, 4, 3], ['pad', 5, 1, 7, 4, 3], ['pad', 5, 1, 11, 4, 3], ['mast', 5, 15, 2, 1, 2], ['unit', 5, 8, 3, 3, 2], ['unit', 5, 17, 12, 3, 2], ['plant', 5, 22, 5, 1, 1], ['desk', 5, 7, 11, 2, 1],
+  ['site', 5, 1, 3, 4, 3], ['site', 5, 1, 7, 4, 3], ['site', 5, 1, 11, 4, 3], ['desk', 5, 8, 4, 4, 1], ['desk', 5, 13, 4, 3, 1], ['desk', 5, 16, 12, 4, 1], ['plant', 5, 22, 5, 1, 1], ['plant', 5, 22, 13, 1, 1], ['desk', 5, 7, 11, 2, 1],
 ].map(([kind, f, x, y, w, h]) => ({ kind, floor: f, x: x + f * FW, y, w, h }));
 
 const solid = new Uint8Array(W * H), look = new Array(W * H).fill('floor');
 const put = (x, y, kind, block = 1) => { look[x + y * W] = kind; solid[x + y * W] = block; };
-for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) { const i = x % FW; if (y < 2) put(x, y, floorOf(x) === 5 ? 'sky' : y === 0 ? 'wall' : i % 4 === 0 || i === FW - 1 ? 'wall' : 'window'); else if (i === 0 || i === FW - 1 || y === H - 1) put(x, y, floorOf(x) === 5 ? 'rail' : 'wall'); else if (y === 2) put(x, y, floorOf(x) === 5 ? 'rail' : 'wall'); }
+for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) { const i = x % FW; if (y < 2) put(x, y, y === 0 ? 'wall' : i % 4 === 0 || i === FW - 1 ? 'wall' : 'window'); else if (i === 0 || i === FW - 1 || y === H - 1) put(x, y, floorOf(x) === 5 ? 'rail' : 'wall'); else if (y === 2) put(x, y, floorOf(x) === 5 ? 'rail' : 'wall'); }
 for (const f of FURNITURE) for (let x = f.x; x < f.x + f.w; x++) for (let y = f.y; y < f.y + f.h; y++) solid[x + y * W] = 1;
 for (const [x, y] of road) put(x, y, 'road', 0);
 for (const { up, down } of LIFTS) { put(...up, 'lift'); put(...down, 'lift', 0); }

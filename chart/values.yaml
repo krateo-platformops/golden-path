@@ -1,16 +1,16 @@
 # Language of the game: en, it, or auto for the language of the player's browser. Players can switch at any time.
 language: auto
 
-# The team that needs a web shop.
+# The team whose application goes into production.
 team: Team Aurora
 
-# How much time there is before the holidays: easy (30 days), normal (20) or hard (14).
+# How much time there is before the change freeze: easy (30 days), normal (20) or hard (14).
 difficulty: normal
 
 company:
-  # The name on the wall of the lobby and on the roof.
+  # The name on the wall of the first floor and on the building.
   name: Sunny Feet
-  # What the web shop sells.
+  # What the online shop sells.
   product: shoes
 
 office:

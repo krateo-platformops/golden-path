@@ -5,6 +5,7 @@ const LOOKS = {
   developer: { coat: '#1f9e8a', hair: '#1c1626', skin: '#8d5a3b' },
   operator: { coat: '#d9541e', hair: '#c2622d', skin: '#f0c3a0' },
 };
+Object.defineProperty(LOOKS, 'guest', { value: { coat: '#5b6bd6', hair: '#1c1626', skin: '#c98d66' } }); // Ines, beside you at the access review
 // config.js holds the values of the chart. Only when Krateo installed the game are they an order, with a resource that can be changed.
 const CONFIG = window.GOLDEN_PATH ?? null, ORDER = CONFIG?.composition ? CONFIG : null, LOGO = '<img src="logo.svg" alt="Krateo PlatformOps">';
 const one = (list, v, other) => (list.includes(v) ? v : other), whole = (v, low, high, other) => (Number.isInteger(v) && v >= low && v <= high ? v : other);
@@ -119,15 +120,15 @@ async function meet(x, y) {
 async function finish() {
   S.done++; S.floor = S.days; beep(...WIN); if (S.done < 6) openLift(S.done - 1); save(); hud();
   if (S.done < 6) { const [, real] = L.end.rows[S.done - 1]; await show(`${face(L.approved(S.done), L.floors[S.done - 1])}${words(`${L.learned[S.done - 1]}<p class="note"><b>${L.inKrateo}:</b> ${real}</p>`)}${pick([L.walkOn])}`); return quest(); }
-  panel.hidden = true; if (!calm) { finale = true; await new Promise((r) => setTimeout(r, 4200)); finale = false; } // the gold reaches the airships, and one takes off
+  panel.hidden = true; if (!calm) { finale = true; await new Promise((r) => setTimeout(r, 2600)); finale = false; } // the gold reaches the place where the shop runs
   ending();
 }
 
-// ---- the old server and the ghost
+// ---- the old server and the access review
 /** Five parts, and every turn some fail. Repair everything for a day, or put one part into the blueprint for good. */
 async function server() {
   const M = L.server, R = RULES.server, level = S.order.difficulty, plan = R.plan[level]; let s = R.begin(S.role), log = M.hello, shock = -999; floats = [];
-  arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a); big(c, 52, 90, LOOKS[S.role], a); FOES.server(c, 178 + (t - shock < 700 && !calm ? Math.sin(t / 14) * 3 : 0), 90, a); for (let i = 0; i < R.parts; i++) lamp(c, 84 + i * 13, 26, s.safe.includes(i) ? 2 : s.broken.includes(i) ? 0 : 1); drawFloats(c, t); };
+  arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a); big(c, 52, 90, LOOKS[S.role], a); SCENES.server(c, 186 + (t - shock < 700 && !calm ? Math.sin(t / 14) * 3 : 0), 92, a); for (let i = 0; i < R.parts; i++) lamp(c, 84 + i * 13, 26, s.safe.includes(i) ? 2 : s.broken.includes(i) ? 0 : 1); drawFloats(c, t); };
   while (!s.won) {
     const row = (name, i) => { const safe = s.safe.includes(i), broken = s.broken.includes(i); return `<div class="part ${safe ? 'safe' : broken ? 'off' : 'on'}"><b>${name}</b><span>${safe ? `\u2605 ${M.safe}` : broken ? `\u2717 ${M.broken}` : `\u2713 ${M.works}`}</span>${safe ? '' : `<button type="button" data-pick="${i}" aria-label="${name}: ${M.write}">${M.write}</button>`}</div>`; };
     const move = await show(`${stageHtml(M.label)}${face(M.name)}${goalLine(M.goal(s.safe.length, R.parts))}${words(`${log}<p class="next">${M.soon(plan[s.turn % plan.length])}${S.role === 'operator' ? ` ${M.then(plan[(s.turn + 1) % plan.length])}` : ''} ${M.limit(R.limit, R.crash[level])}</p>`)}<div class="parts">${M.parts.map(row).join('')}</div><div class="choices" data-server="${plan[s.turn % plan.length]}"><button type="button" data-pick="fix">${M.fix}<br><span class="hint">${M.fixHint}</span></button></div>`, { focus: '#say' });
@@ -136,15 +137,15 @@ async function server() {
   }
   beep(...WIN); await show(`${stageHtml(M.label)}${face(M.name)}${words(M.won)}${pick([L.next])}`); arena = null;
 }
-/** Three doors, three keys each: one key nobody needs. */
+/** Three systems, three accounts each: one of them has no business there any more. */
 async function ghost() {
-  const M = L.ghost, all = M.rounds.length; let n = 0, log = M.hello, gone = -999; floats = [];
-  arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a); big(c, 52, 90, LOOKS[S.role], a); c.globalAlpha = Math.max(0, 1 - n / all * .75 - (n === all ? .25 : 0)); if (c.globalAlpha > 0) FOES.ghost(c, 178 + (t - gone < 500 && !calm ? Math.sin(t / 14) * 3 : 0), 88, a); c.globalAlpha = 1; drawFloats(c, t); };
+  const M = L.ghost, all = M.rounds.length; let n = 0, log = M.hello; floats = [];
+  arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a); big(c, 42, 91, LOOKS.guest, a); big(c, 74, 91, LOOKS[S.role], a); SCENES.accounts(c, 164, 92, n, a); drawFloats(c, t); };
   while (n < all) {
     const [door, keys, why] = M.rounds[n], order = shuffle([0, 1, 2]);
     for (;;) {
-      const a = Number(await show(`${stageHtml(M.label)}${face(M.name)}${goalLine(M.goal(n, all))}${words(`${log}<p>${M.ask(door)}</p>`)}<div class="choices stack" data-ghost="1">${order.map((i) => `<button type="button" data-pick="${i}">\u{1F511}\ufe0e ${keys[i][0]}<br><span class="hint">${keys[i][1]}</span></button>`).join('')}</div>`));
-      gone = performance.now(); if (a === 0) { n++; log = M.right(why); beep(...WIN.slice(0, 2)); break; } const cost = RULES.mistake[S.order.difficulty]; log = `${M.wrong(keys[a][0])} ${hurt(cost)}`; pop(`-${cost}`, 74, 38, '#f98a8a');
+      const a = Number(await show(`${stageHtml(M.label)}${face(M.name)}${goalLine(M.goal(n, all))}${words(`${log}<p>${M.ask(door)}</p>`)}<div class="choices stack" data-ghost="1">${order.map((i) => `<button type="button" data-pick="${i}">${keys[i][0]}<br><span class="hint">${keys[i][1]}</span></button>`).join('')}</div>`));
+      if (a === 0) { n++; log = M.right(why); beep(...WIN.slice(0, 2)); break; } const cost = RULES.mistake[S.order.difficulty]; log = `${M.wrong(keys[a][0])} ${hurt(cost)}`; pop(`-${cost}`, 74, 38, '#f98a8a');
     }
   }
   beep(...WIN); await show(`${stageHtml(M.label)}${face(M.name)}${words(`${log} ${M.won}`)}${pick([L.next])}`); arena = null;
@@ -155,7 +156,7 @@ const STOPS = [
   async (p) => {
     const M = L.village; let left = [0, 1, 2], text = M.hello(team());
     for (;;) { const a = left[await say(p, text, left.map((i) => M.options[i]), { stack: true, mix: true })]; if (a === 0) break; text = `${M.wrong[a]} ${hurt(1)}`; left = left.filter((i) => i !== a); }
-    S.met = true; await say(p, M.yes, [M.will]);
+    S.met = true; await show(`${face(...L.people[p])}${words(`${M.yes}<p class="story">${L.story}</p>${M.done}`)}${pick([M.will])}`);
   },
   async (p) => {
     const M = L.forge, order = shuffle([0, 1, 2, 3, 4, 5]), on = new Set(); await say(p, M.hello); let warning = '';
@@ -186,7 +187,7 @@ const STOPS = [
     const M = L.vault, at = [0, 0, 0]; await say(p, M.hello); let warning = '';
     for (;;) {
       const cost = () => RULES.costs.reduce((s, r, i) => s + r[at[i]], 0), over = () => cost() > RULES.budget;
-      const wait = show(`${face(M.title, M.sub)}${words(M.needs + warning)}${M.rows.map(([l, ...o], i) => `<div class="pick" role="group" aria-label="${l}"><b>${l}</b><div>${o.map(([n, d], j) => `<button type="button" data-row="${i}" data-col="${j}" aria-pressed="${at[i] === j}">${n}<small>${RULES.costs[i][j]} ${M.coins}</small><small>${d}</small></button>`).join('')}</div></div>`).join('')}<p class="note${over() ? ' bad' : ''}" id="total" role="status">${M.total(cost())}</p>${pick([M.go])}`, { focus: '#say' });
+      const wait = show(`${face(M.title, M.sub)}${words(M.needs + warning)}${M.rows.map(([l, ...o], i) => `<div class="pick" role="group" aria-label="${l}"><b>${l}</b><div>${o.map(([n, d], j) => `<button type="button" data-row="${i}" data-col="${j}" aria-pressed="${at[i] === j}">${n}<small>${M.price(RULES.costs[i][j])}</small><small>${d}</small></button>`).join('')}</div></div>`).join('')}<p class="note${over() ? ' bad' : ''}" id="total" role="status">${M.total(cost())}</p>${pick([M.go])}`, { focus: '#say' });
       panel.addEventListener('click', change); try { await wait; } finally { panel.removeEventListener('click', change); }
       function change(e) { const b = e.target.closest('[data-row]'); if (!b) return; at[b.dataset.row] = Number(b.dataset.col); panel.querySelectorAll(`[data-row="${b.dataset.row}"]`).forEach((x) => x.setAttribute('aria-pressed', x === b)); $('total').innerHTML = M.total(cost()); $('total').classList.toggle('bad', over()); beep(...TAP); }
       const wrong = RULES.wrong(at); if (wrong < 0) break; warning = `<p class="note bad">${M.wrong[wrong]} ${hurt(RULES.mistake[S.order.difficulty])}</p>`;
@@ -194,33 +195,35 @@ const STOPS = [
     await say(p, at[2] === 2 ? M.spent : M.saved);
   },
   async (p) => {
-    const M = L.harbor; S.cloud = await say(p, M.hello(team()), M.options); await say(p, M.same(L.clouds[S.cloud])); await say(p, M.dragon, [M.defend]);
-    await dragon(); await say([L.dragon.controller, L.dragon.companion], M.stay, [M.home]);
+    const M = L.harbor; S.cloud = await say(p, M.hello(team()), M.options); await say(p, M.same(L.clouds[S.cloud]));
+    await show(`${face(L.people.dana[0], M.sentBy.split(', ').slice(1).join(', '))}${words(`${M.sent}<pre class="sent"><i>kind:</i> ShopApplication\n<i>metadata:</i>\n  name: shop\n<i>spec:</i>\n  version: 1.0.0\n  size: medium</pre>${M.running}`)}${pick([M.live])}`);
+    arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (c) { stage(c, a, true); big(c, 32, 94, LOOKS[S.role], a); phone(c, 128, 90, a); } };
+    await show(`${stageHtml(L.dragon.label)}${words(M.dragon)}${pick([M.defend])}`); await dragon(); await say(p, M.monday, [M.home]);
   },
 ];
 
+/** The phone that rings at night. */
+function phone(c, x, y, t) { const shake = calm ? 0 : Math.sin(t / 40) * (Math.sin(t / 700) > 0 ? .05 : 0); c.save(); c.translate(x, y); glow(c, 0, -20, 60, '#6fa8ff', .3); c.rotate(-.12 + shake); round(c, -13, -44, 26, 46, 4, '#8d86a5'); round(c, -11.4, -42, 22.8, 42, 2.6, '#0e1526'); c.fillStyle = '#e9f1ff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = "700 6.4px 'JetBrains Mono', monospace"; c.fillText(L.dragon.clock[0], 0, -33); round(c, -9.4, -26, 18.8, 8, 1.6, '#4a2032'); round(c, -7.6, -23.6, 12, 1.2, .6, '#ffd0d0'); round(c, -7.6, -21.4, 8, 1.2, .6, '#ff9a9a'); oval(c, -5, -8, 3.4, 3.4, '#f05050'); oval(c, 5, -8, 3.4, 3.4, '#2fbf86'); c.restore(); }
 /** By hand it can't be won, and the panel says so honestly: it counts repairs instead of showing a strength to beat. */
 async function dragon() {
-  const M = L.dragon, broken = new Set(), n = RULES.strikes[S.order.difficulty]; let shield = -1, round = 0, repaired = 0, changed = 0, tries = 2, hit = -999, helper = false, log = M.intro; floats = [];
+  const M = L.dragon, broken = new Set(), n = RULES.strikes[S.order.difficulty]; let shield = -1, round = 0, repaired = 0, changed = 0, tries = 2, helper = false, log = M.intro; floats = [];
   const targets = (r) => [r % 3, (r + 1) % 3].slice(0, n);
   const strike = () => { for (const i of targets(round)) if (i !== shield && !broken.has(i)) { broken.add(i); if (round) changed++; } shield = -1; round++; };
-  arena = (t, a) => {
-    const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a, true); big(c, 26, 92, LOOKS[S.role], a); if (helper) robot(c, 56, 92, 32, a);
-    M.things.forEach((_, i) => crate(c, 84 + i * 21, 92, broken.has(i))); FOES.dragon(c, 182 + (t - hit < 300 && !calm ? Math.sin(t / 15) * 2.5 : 0), 92, a); drawFloats(c, t);
-  };
+  const night = (clock) => (t, a) => { const c = $('arena')?.getContext('2d'); if (!c) return; stage(c, a, true); big(c, 30, 94, LOOKS[S.role], a); SCENES.laptop(c, 154, 88, { clock, names: M.things.map(([n]) => n), broken, on: helper }, a); drawFloats(c, t); };
+  arena = night(M.clock[0]);
   strike();
   while (tries > 0) {
-    if (!helper && (round > 3 || S.days < 4)) { helper = true; beep(330, 392, 494, 659); await show(`${stageHtml(M.golem)}${face(M.controller, M.golem)}${words(M.offer)}${pick([M.give])}`); log = M.reads; }
+    if (!helper && (round > 3 || S.days < 4)) { arena = night(M.clock[1]); beep(330, 392); await show(`${stageHtml(M.label)}${face(M.controller, M.golem)}${words(M.offer)}${pick([M.give])}`); helper = true; beep(330, 392, 494, 659); log = M.reads; }
     const state = helper ? '' : `<span class="stat">${M.byHand(repaired, changed)}</span>`;
     const rows = M.things.map(([name, want, now], i) => `<tr><td>${name}</td><td>${want}</td><td class="${broken.has(i) ? 'off' : 'on'}">${broken.has(i) ? `\u2717 ${now}` : `\u2713 ${want}`}</td></tr>`).join('');
     const acts = helper ? `<button type="button" class="go" data-pick="auto">${M.auto}</button>` : `${M.repair.map((r, i) => `<button type="button" data-pick="${i}"${broken.has(i) ? '' : ' disabled'}>${r}</button>`).join('')}<button type="button" data-pick="look">${M.look[0]}<br><span class="hint">${M.look[1]}</span></button>`;
     const a = await show(`${stageHtml(M.label)}<div class="foes"><h2 class="who">${M.name}</h2>${state}</div>${goalLine(M.goal)}${words(log)}<div class="scroll"><table class="state"><tr>${M.head.map((h) => `<th>${h}</th>`).join('')}</tr>${rows}</table></div><div class="choices">${acts}</div>`);
-    if (a === 'auto') { broken.clear(); tries--; hit = performance.now(); beep(...WIN.slice(0, 3)); log = M.again; continue; }
+    if (a === 'auto') { broken.clear(); tries--; beep(...WIN.slice(0, 3)); log = M.again; continue; }
     if (a === 'look') { shield = targets(round)[0]; log = M.guard[shield]; } else { broken.delete(Number(a)); repaired++; log = M.repaired[a]; }
     strike(); const cost = Math.min(broken.size, S.days - 1); log += ` ${broken.size ? M.loss(broken.size) : M.fine}`; if (cost > 0) { log += ` ${hurt(cost)}`; pop(`-${cost}`, 38, 36, '#f98a8a'); }
   }
-  beep(...WIN); arena = (t, a) => { const c = $('arena')?.getContext('2d'); if (c) { kitten(c, a); big(c, 40, 92, LOOKS[S.role], a); robot(c, 76, 92, 32, a); } };
-  await show(`${stageHtml(M.wonTitle)}${face(M.wonTitle)}${words(M.won)}${pick([M.shop])}`); arena = null;
+  beep(...WIN); arena = night(M.clock[2]);
+  await show(`${stageHtml(M.label)}${face(M.wonTitle)}${words(M.won)}${pick([M.shop])}`); arena = null;
 }
 
 // ---- title and ending
@@ -228,7 +231,7 @@ async function dragon() {
 function enter() {
   closeLifts(); for (let i = 0; i < Math.min(5, S.done); i++) openLift(i);
   const n = Math.min(5, S.done), [x, y] = n ? LIFTS[n - 1].down : START;
-  Object.assign(hero, { x, y, fx: x, fy: y, walk: [], then: null, face: 'down' }); Object.assign(pet, { x, y, fx: x, fy: y, trail: [] }); ride = null; gold = n ? road.findIndex(([a]) => floorOf(a) === n) : 0; sail = 0; S.playing = true; cover(false); quest();
+  Object.assign(hero, { x, y, fx: x, fy: y, walk: [], then: null, face: 'down' }); Object.assign(pet, { x, y, fx: x, fy: y, trail: [] }); ride = null; gold = n ? road.findIndex(([a]) => floorOf(a) === n) : 0; S.playing = true; cover(false); quest();
 }
 /** The order as it is in the cluster, in YAML that can be copied. */
 const yaml = (v) => esc(JSON.stringify(v ?? ''));
@@ -238,6 +241,7 @@ function title() {
   const options = (list, now) => list.map(([k, n]) => `<option value="${k}"${k === now ? ' selected' : ''}>${n}</option>`).join('');
   const field = (id, name, input) => `<div><label for="${id}">${name}</label>${input}</div>`;
   sheet.innerHTML = `<div class="card">${LOGO}<div><h1 id="top" tabindex="-1">${L.title}</h1><p class="lead">${L.lead(esc(O.company))}</p></div>
+  <figure class="story"><figcaption>${L.storyBy}</figcaption>${L.story}</figure>
   <ol class="how" id="how">${L.how(RULES.start(S.role, O.difficulty), RULES.helpdesk).map((t) => `<li>${t}</li>`).join('')}</ol>
   <div class="choices">${going ? `<button type="button" class="go" id="resume">${going.done > 5 ? L.finished : L.resume(L.of(going.done, 6))}</button>` : ''}<button type="button"${going ? '' : ' class="go"'} id="start">${going ? L.restart : L.start}</button><button type="button" id="switch" lang="${O.language === 'en' ? 'it' : 'en'}">${TEXT[O.language === 'en' ? 'it' : 'en'].name}</button><p class="hint aside">${L.length}</p></div><p class="hint">${L.about}</p>
   <div class="two"><section><h2>${L.who}</h2><div class="classes">${Object.entries(L.roles).map(([k, [n, d]]) => `<button type="button" data-role="${k}" aria-pressed="${S.role === k}">${n}<small>${d}</small></button>`).join('')}</div></section>
@@ -256,7 +260,7 @@ function ending() {
   const M = L.end; busyNow = true; save(); hud(); panel.hidden = true; cover(true);
   sheet.innerHTML = `<div class="card">${LOGO}<div><h1 id="top" tabindex="-1">${M.title}</h1><p class="lead">${M.lead(team(), product(), L.onCloud[S.cloud], S.days)}</p></div>
   <div class="note good"><b>${M.grades[RULES.grade(S)]}</b><br>${M.score(S.days, S.first, S.judged, S.found.length, S.again)}</div>
-  ${S.order.message ? `<div class="note"><b>${M.message}</b><br>${esc(S.order.message)}</div>` : ''}<section><h2>${M.table}</h2><div class="scroll"><table><tr>${M.head.map((h) => `<th>${h}</th>`).join('')}</tr>${M.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div></section>
+  ${S.order.message ? `<div class="note"><b>${M.message}</b><br>${esc(S.order.message)}</div>` : ''}<section><h2>${M.change}</h2><div class="scroll"><table><tr>${M.then.map((h) => `<th>${h}</th>`).join('')}</tr>${M.compare.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div></section><section><h2>${M.table}</h2><div class="scroll"><table><tr>${M.head.map((h) => `<th>${h}</th>`).join('')}</tr>${M.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div></section>
   <div class="note">${ORDER ? `${M.here}<div class="command"><code>kubectl delete deployment ${esc(ORDER.deployment)} --namespace ${esc(ORDER.namespace)}</code></div>` : M.real}</div><div class="choices"><button type="button" class="go" id="roam">${M.roam}</button><button type="button" id="again">${M.again}</button></div></div>`;
   sheet.scrollTop = 0; $('top').focus({ preventScroll: true });
   sheet.onclick = (e) => { if (e.target.id === 'roam') { cover(false); quest(); } if (e.target.id === 'again') { S = { ...structuredClone(FRESH), order: S.order, role: S.role }; halt(); save(); title(); } };
